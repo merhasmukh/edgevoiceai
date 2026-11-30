@@ -8,9 +8,12 @@ Runs across Raspberry Pi, Linux, macOS, and Windows.
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import json
+import logging
 import time
-from typing import Any, Callable
+from collections.abc import Sequence
+from typing import Any, Callable, overload
 
 try:
     import websockets
@@ -34,10 +37,15 @@ from edgevoiceai.guardrails.farewell import FarewellDetector
 from edgevoiceai.guardrails.topic_guard import TopicGuard
 from edgevoiceai.memory.extractor import EntityExtractor
 from edgevoiceai.memory.stores.base import BaseMemoryStore
-from edgevoiceai.notifications.whatsapp import WhatsAppNotificationTool
+from edgevoiceai.memory.stores.memory import InMemoryMemoryStore
+from edgevoiceai.notifications.whatsapp import WhatsAppConfig, WhatsAppNotificationTool
 from edgevoiceai.protocol.gemini import GeminiLiveProtocol
 from edgevoiceai.tools.base import BaseTool, ToolExecutionContext
+from edgevoiceai.tools.decorator import FunctionTool, tool as wrap_tool
 from edgevoiceai.tools.registry import ToolRegistry
+
+_UNSET: Any = object()
+_logger = logging.getLogger("edgevoiceai.agent")
 
 
 class VoiceAgent:
@@ -47,18 +55,56 @@ class VoiceAgent:
 
     def __init__(
         self,
-        config: VoiceConfig,
-        tools: ToolRegistry | None = None,
+        config: VoiceConfig | None = None,
+        tools: ToolRegistry | Sequence[BaseTool | Callable[..., Any]] | None = None,
         topic_guard: TopicGuard | None = None,
         farewell_detector: FarewellDetector | None = None,
-        memory: BaseMemoryStore | None = None,
+        memory: BaseMemoryStore | bool | None = None,
         entity_extractor: EntityExtractor | None = None,
+        *,
+        api_key: str | None = None,
+        model: str | None = None,
+        voice: str | None = None,
+        system_instruction: str | None = None,
+        greeting_message: str | None = _UNSET,
+        whatsapp: WhatsAppConfig | None = None,
     ) -> None:
-        self.config = config
-        self.tools = tools or ToolRegistry()
+        overrides: dict[str, Any] = {}
+        if api_key is not None:
+            overrides["api_key"] = api_key
+        if model is not None:
+            overrides["model"] = model
+        if voice is not None:
+            overrides["voice"] = voice
+        if system_instruction is not None:
+            overrides["system_instruction"] = system_instruction
+        if greeting_message is not _UNSET:
+            overrides["greeting_message"] = greeting_message
+        if whatsapp is not None:
+            overrides["whatsapp"] = whatsapp
+
+        if config is None:
+            self.config = VoiceConfig(**overrides)
+        elif overrides:
+            self.config = dataclasses.replace(config, **overrides)
+        else:
+            self.config = config
+
+        if isinstance(tools, ToolRegistry):
+            self.tools = tools
+        elif tools is not None:
+            self.tools = ToolRegistry(list(tools))
+        else:
+            self.tools = ToolRegistry()
+
         self.topic_guard = topic_guard
         self.farewell_detector = farewell_detector or FarewellDetector()
-        self.memory = memory
+        if memory is True:
+            self.memory: BaseMemoryStore | None = InMemoryMemoryStore()
+        elif memory is False:
+            self.memory = None
+        else:
+            self.memory = memory
         self.entity_extractor = entity_extractor
 
         # Auto-register WhatsApp notification tool if configured
@@ -76,16 +122,63 @@ class VoiceAgent:
 
         self._shutdown_event = asyncio.Event()
 
-
-
-    def register_tool(self, tool: BaseTool) -> VoiceAgent:
-        """Fluent interface to register a tool with the agent."""
+    def register_tool(self, tool: BaseTool | Callable[..., Any]) -> VoiceAgent:
+        """Fluent interface to register a BaseTool or callable with the agent."""
         self.tools.register(tool)
         return self
+
+    @overload
+    def tool(self, func: Callable[..., Any]) -> FunctionTool: ...
+
+    @overload
+    def tool(
+        self,
+        func: None = None,
+        *,
+        name: str | None = None,
+        description: str | None = None,
+        parameters_schema: dict[str, Any] | None = None,
+        prompt_instruction: str | None = None,
+    ) -> Callable[[Callable[..., Any]], FunctionTool]: ...
+
+    def tool(
+        self,
+        func: Callable[..., Any] | None = None,
+        *,
+        name: str | None = None,
+        description: str | None = None,
+        parameters_schema: dict[str, Any] | None = None,
+        prompt_instruction: str | None = None,
+    ) -> FunctionTool | Callable[[Callable[..., Any]], FunctionTool]:
+        """Decorator to define and immediately register a function tool on this agent."""
+        def _register(fn: Callable[..., Any]) -> FunctionTool:
+            wrapped = fn if isinstance(fn, FunctionTool) else wrap_tool(
+                fn,
+                name=name,
+                description=description,
+                parameters_schema=parameters_schema,
+                prompt_instruction=prompt_instruction,
+            )
+            self.tools.register(wrapped)
+            return wrapped
+
+        if func is not None:
+            return _register(func)
+        return _register
 
     def stop(self) -> None:
         """Signals the agent to stop its running loop."""
         self._shutdown_event.set()
+
+    def run(self, session_id: str = "default") -> None:
+        """
+        Synchronous entry point that runs the full-duplex edge voice loop
+        and shuts down cleanly on Ctrl+C.
+        """
+        try:
+            asyncio.run(self.run_edge(session_id=session_id))
+        except KeyboardInterrupt:
+            self.stop()
 
     async def run_edge(self, session_id: str = "default") -> None:
         """
@@ -99,16 +192,13 @@ class VoiceAgent:
         in_dev = AudioDeviceManager.find_device_index(self.config.input_device, is_input=True)
         out_dev = AudioDeviceManager.find_device_index(self.config.output_device, is_input=False)
 
-        print("\n" + "=" * 60)
-        print("🎙️  [VOICE AGENT INITIALIZED]")
-        print("=" * 60)
-        print(f"  Model            : {self.config.model}")
-        print(f"  Voice            : {self.config.voice}")
-        print(f"  Mic Device       : {'Default' if in_dev is None else f'Index {in_dev}'}")
-        print(f"  Speaker Device   : {'Default' if out_dev is None else f'Index {out_dev}'}")
-        print(f"  Interrupt Thresh : {self.config.interrupt_rms_threshold}")
-        print(f"  Noise Gate Thresh: {self.config.noise_gate_threshold}")
-        print("=" * 60 + "\n")
+        _logger.info("VOICE AGENT INITIALIZED | model=%s voice=%s mic=%s speaker=%s interrupt_thresh=%s noise_gate=%s",
+            self.config.model, self.config.voice,
+            "default" if in_dev is None else f"idx:{in_dev}",
+            "default" if out_dev is None else f"idx:{out_dev}",
+            self.config.interrupt_rms_threshold,
+            self.config.noise_gate_threshold,
+        )
 
         # 2. Audio Pipeline Setup
         vad_config = VADConfig(
@@ -123,11 +213,16 @@ class VoiceAgent:
 
         # Share a single PyAudio instance across mic and speaker
         pa: Any = None
-        if PYAUDIO_AVAILABLE and pyaudio is not None:
+        if not PYAUDIO_AVAILABLE:
+            _logger.warning(
+                "pyaudio is not installed — microphone and speaker will be unavailable. "
+                "Install it with:  pip install edgevoiceai[audio]  or  pip install pyaudio"
+            )
+        elif pyaudio is not None:
             try:
                 pa = pyaudio.PyAudio()
             except Exception as pa_err:
-                print(f"⚠️  [PyAudio Init Warning]: {pa_err}")
+                _logger.warning("PyAudio init warning: %s", pa_err)
 
         mic_stream = MicrophoneStream(
             pa=pa,
@@ -154,7 +249,7 @@ class VoiceAgent:
         try:
             while not self._shutdown_event.is_set():
                 try:
-                    print(f"🔗 Connecting to Gemini Live ({self.config.model})...")
+                    _logger.info("Connecting to Gemini Live (%s)…", self.config.model)
                     async with websockets.connect(
                         ws_url,
                         open_timeout=self.config.open_timeout,
@@ -181,9 +276,9 @@ class VoiceAgent:
                         setup_str = raw_setup.decode("utf-8") if isinstance(raw_setup, (bytes, bytearray)) else str(raw_setup)
                         setup_data = json.loads(setup_str)
                         if "setupComplete" in setup_data:
-                            print("✅ [Gemini Live Connected & Ready!]")
+                            _logger.info("Gemini Live connected and ready.")
                         else:
-                            print(f"⚠️  [Unexpected Setup Response]: {setup_str[:200]}")
+                            _logger.warning("Unexpected setup response: %s", setup_str[:200])
 
                         # Drain any mic frames buffered during connection
                         while not mic_stream.queue.empty():
@@ -201,7 +296,7 @@ class VoiceAgent:
                                 }
                             }
                             await gemini_ws.send(json.dumps(greet_payload))
-                            print("🎙️ [Greeting Triggered] — Assistant is introducing itself.")
+                            _logger.debug("Greeting triggered — assistant is introducing itself.")
 
                         # Session state
                         ai_is_speaking = False
@@ -228,7 +323,7 @@ class VoiceAgent:
                                 # Check barge-in on media audio file
                                 if media_player.is_playing():
                                     if vad.check_barge_in(pcm, self.config.interrupt_rms_threshold):
-                                        print(f"\n⚡ [Interruption detected (RMS {int(rms)}) -> Stopping audio file]")
+                                        _logger.debug("Barge-in detected (RMS %d) — stopping audio file.", int(rms))
                                         media_player.stop()
                                         if self.on_interrupted:
                                             self.on_interrupted()
@@ -237,7 +332,7 @@ class VoiceAgent:
                                 # Check barge-in on AI speech
                                 if ai_is_speaking or player.is_playing():
                                     if vad.check_barge_in(pcm, self.config.ai_interrupt_threshold):
-                                        print(f"\n⚡ [AI Interrupted (RMS {int(rms)}) -> Clearing speaker]")
+                                        _logger.debug("AI interrupted (RMS %d) — clearing speaker.", int(rms))
                                         player.clear()
                                         media_player.stop()
                                         ai_is_speaking = False
@@ -252,7 +347,7 @@ class VoiceAgent:
                                 should_stream, frames = vad.process_chunk(pcm)
                                 if should_stream:
                                     if not user_speaking_logged and vad.gate_open:
-                                        print(f"\n🎤 [Voice detected: RMS {int(rms)}]", flush=True)
+                                        _logger.debug("Voice detected: RMS %d.", int(rms))
                                         user_speaking_logged = True
                                     user_has_spoken = True
                                     for frame in frames:
@@ -277,7 +372,7 @@ class VoiceAgent:
                                 msg_str = raw_msg.decode("utf-8") if isinstance(raw_msg, (bytes, bytearray)) else str(raw_msg)
                                 parsed = GeminiLiveProtocol.parse_message(msg_str)
                                 if parsed.error:
-                                    print(f"⚠️  [Gemini Error]: {parsed.error}")
+                                    _logger.warning("Gemini error: %s", parsed.error)
                                     continue
 
                                 if parsed.interrupted:
@@ -366,7 +461,7 @@ class VoiceAgent:
                                         pending_audio_url = None
 
                                     if self.farewell_detector.is_farewell(full_text):
-                                        print("👋 [Session concluded by farewell]")
+                                        _logger.info("Session concluded by farewell.")
                                         self.stop()
                                         break
 
@@ -394,8 +489,7 @@ class VoiceAgent:
                 except Exception as exc:
                     if self._shutdown_event.is_set():
                         break
-                    print(f"⚠️  [Session connection error]: {exc}")
-                    print(f"   Reconnecting in {self.config.reconnect_delay_seconds}s...")
+                    _logger.warning("Session connection error: %s — reconnecting in %ss.", exc, self.config.reconnect_delay_seconds)
                     is_reconnect = True
                     await asyncio.sleep(self.config.reconnect_delay_seconds)
 
@@ -408,7 +502,7 @@ class VoiceAgent:
                     pa.terminate()
                 except Exception:
                     pass
-            print("🛑 [Voice Agent Shutdown Complete]")
+            _logger.info("Voice agent shutdown complete.")
 
     async def record_user_message(self, session_id: str, text: str) -> None:
         """

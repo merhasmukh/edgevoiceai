@@ -4,16 +4,15 @@ This section documents the WhatsApp notification subsystem, configuration classe
 
 ---
 
-## WhatsAppConfig
+## WhatsAppConfig, Client & Tool
 
 ::: edgevoiceai.notifications.whatsapp
     options:
       show_root_heading: true
       members:
         - WhatsAppConfig
-        - WhatsAppMessageResult
         - WhatsAppClient
-        - SendWhatsAppMessageTool
+        - WhatsAppNotificationTool
 
 ---
 

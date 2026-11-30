@@ -13,7 +13,7 @@ sequenceDiagram
     Note over User,Speaker: Full-Duplex Simultaneous I/O
     par Upstream Mic Stream
         User->>Edge: Capture 512 samples (32ms chunk)
-        Edge->>Gemini: {"realtimeInput": {"mediaChunks": [{"data": "<base64>"}]}}
+        Edge->>Gemini: {"realtimeInput": {"audio": {"mimeType": "audio/pcm;rate=16000", "data": "<base64>"}}}
     and Downstream Audio Stream
         Gemini->>Edge: {"serverContent": {"modelTurn": {"parts": [{"inlineData": "<base64>"}]}}}
         Edge->>Speaker: Play 24kHz PCM chunk (non-blocking)
@@ -87,13 +87,13 @@ Inside `VoiceAgent.run_edge`, audio I/O and protocol management are split into t
 
 ```mermaid
 flowchart LR
-    subgraph MicLoop ["Microphone Loop (_capture_and_send)"]
+    subgraph MicLoop ["Microphone Loop (mic_to_gemini)"]
         A["MicrophoneStream"] --> B["VAD & Noise Gate"]
         B --> C["Interrupt Streak Detection"]
         C --> D["WebSocket Send realtimeInput"]
     end
 
-    subgraph SpkLoop ["Speaker Loop (_receive_and_play)"]
+    subgraph SpkLoop ["Speaker Loop (gemini_to_speaker)"]
         E["WebSocket Recv"] --> F{"Message Type"}
         F -->|inlineData Audio| G["AudioPlayer Queue"]
         F -->|toolCall| H["Execute Tool & Send toolResponse"]
@@ -101,13 +101,13 @@ flowchart LR
     end
 ```
 
-### Upstream: `_capture_and_send`
+### Upstream: `mic_to_gemini`
 - Reads 512-sample PCM chunks non-blockingly from `MicrophoneStream`.
 - Calculates Root Mean Square (RMS) energy to detect speech vs. background noise.
 - Checks if the user is interrupting active AI playback (barge-in).
 - Encodes speech chunks to Base64 and sends them over the WebSocket connection.
 
-### Downstream: `_receive_and_play`
+### Downstream: `gemini_to_speaker`
 - Listens for incoming server frames from Gemini.
 - Decodes Base64 audio PCM and feeds it into the low-latency `AudioPlayer` thread queue.
 - Extracts real-time spoken transcripts (`serverContent.outputTranscription.text`) for event listeners and UI display.

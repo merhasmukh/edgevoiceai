@@ -183,8 +183,9 @@ class WhatsAppClient:
             return ""
         if digits in ("1234567890", "0123456789", "9876543210", "0000000000"):
             return ""
-        # Valid starting digits
-        if digits[0] not in "56789":
+        # India-specific: valid starting digits are 6-9 (mobile numbers)
+        # Only apply this guard when the prefix is the Indian country code "91"
+        if self.config.phone_prefix == "91" and digits[0] not in "56789":
             return ""
 
         return (prefix + digits) if prefix else digits

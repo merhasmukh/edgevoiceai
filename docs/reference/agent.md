@@ -1,19 +1,16 @@
 # VoiceAgent & Configuration Reference
 
-This section documents the core runtime orchestration engine `VoiceAgent` and the system configuration dataclasses (`VoiceConfig`, `AudioConfig`, `RAGConfig`, and `WhatsAppConfig`).
+This section documents the core runtime orchestration engine (`VoiceAgent`) and the system-wide configuration dataclass (`VoiceConfig`).
 
 ---
 
-## Configuration Dataclasses
+## VoiceConfig
 
 ::: edgevoiceai.config
     options:
       show_root_heading: true
       members:
         - VoiceConfig
-        - AudioConfig
-        - RAGConfig
-        - WhatsAppConfig
 
 ---
 

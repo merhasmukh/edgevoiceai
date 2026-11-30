@@ -1,112 +1,181 @@
 # Custom Tools & Prompt Templates
 
-Tools are what give a Voice AI assistant real-world agency—querying databases, scheduling calendar visits, triggering notifications, or checking telemetry sensors.
+Tools give a Voice AI assistant real-world agency — querying databases, scheduling appointments, triggering notifications, or reading hardware sensors.
 
-In voice applications, **tool execution is fundamentally different from text chatbots**:
-- **Verbal Etiquette**: The AI must not recite raw JSON, database IDs, or technical error messages aloud.
-- **Natural Confirmation**: Destructive or outbound actions (like sending messages or booking slots) require verbal confirmation before execution.
-- **Conversational Brevity**: Responses must be synthesized into 1–2 spoken sentences.
-
-`edgevoiceai` introduces **Self-Describing Tools with Prompt Templates** to solve these challenges modularly.
+`edgevoiceai` offers **two ways** to define tools, from zero-boilerplate to full control.
 
 ---
 
-## 1. The `BaseTool` Specification
+## 1. The `@tool` Decorator (Recommended)
 
-Every tool in `edgevoiceai` subclasses `BaseTool`:
+The fastest way to create a tool. Decorate any sync or async function — the framework auto-infers `name`, `description`, and the full Gemini JSON schema from your type hints and docstring:
+
+```python
+from edgevoiceai import tool, VoiceAgent
+
+@tool
+async def check_order_status(order_id: str) -> str:
+    """Looks up the current status of a customer order.
+
+    Args:
+        order_id: The order ID provided at checkout (e.g. 'ORD-12345').
+    """
+    statuses = {"ORD-001": "Shipped", "ORD-002": "Delivered"}
+    return statuses.get(order_id.upper(), "Order not found.")
+
+agent = VoiceAgent(
+    system_instruction="You are a customer support assistant.",
+    tools=[check_order_status],
+)
+agent.run()
+```
+
+### Schema auto-inference rules
+
+| Python type | Gemini schema type |
+|---|---|
+| `str` | `STRING` |
+| `int` | `INTEGER` |
+| `float` | `NUMBER` |
+| `bool` | `BOOLEAN` |
+| `list[T]` | `ARRAY` with item schema |
+| `dict` | `OBJECT` |
+| `Optional[T]` | type of `T`, not in `required` |
+| `Literal["a","b"]` | `STRING` with `enum` |
+| `Annotated[str, "desc"]` | `STRING` with `description` |
+
+### `@tool` with options
+
+```python
+@tool(prompt_instruction="Always confirm the date before booking.")
+async def book_slot(date: str, time: str) -> str:
+    """Books a time slot on a given date."""
+    return f"Booked {date} at {time}."
+```
+
+### Calling decorated functions normally
+
+`FunctionTool.__call__` delegates to the original function, so tests work without mocking:
+
+```python
+result = check_order_status("ORD-001")  # Returns "Shipped" directly
+```
+
+---
+
+## 2. `agent.tool()` — Inline Registration with App State
+
+Register tools directly on the agent instance. Useful when tools need access to your application's state or closures:
+
+```python
+from edgevoiceai import VoiceAgent
+
+cart: list[str] = []
+agent = VoiceAgent(system_instruction="You are a shopping assistant.")
+
+@agent.tool()
+def add_to_cart(item: str, quantity: int = 1) -> str:
+    """Adds an item to the shopping cart."""
+    for _ in range(quantity):
+        cart.append(item)
+    return f"Added {quantity}× {item}. Cart has {len(cart)} items."
+
+@agent.tool()
+def view_cart() -> str:
+    """Shows all items currently in the cart."""
+    return ", ".join(cart) if cart else "Cart is empty."
+
+agent.run()
+```
+
+---
+
+## 3. `BaseTool` — Full Control
+
+Subclass `BaseTool` when you need an explicit schema, custom `prompt_instruction`, or complex execution logic:
 
 ```python
 from typing import Any, Dict, Optional
 from edgevoiceai import BaseTool, ToolExecutionContext, ToolResult
 
-class MyCustomTool(BaseTool):
+class WarehouseSensorTool(BaseTool):
+    """Monitors live warehouse temperature and humidity."""
+
     @property
     def name(self) -> str:
-        """Unique identifier used by Gemini Live for function calling."""
-        return "my_tool"
+        return "read_warehouse_sensors"
 
     @property
     def description(self) -> str:
-        """Detailed description informing Gemini when and why to call this tool."""
-        return "Fetches real-time status updates for a user account."
+        return "Reads current temperature and humidity from warehouse sensors."
 
     @property
     def parameters_schema(self) -> Dict[str, Any]:
-        """JSON Schema defining the expected arguments."""
         return {
             "type": "OBJECT",
             "properties": {
-                "account_id": {"type": "STRING", "description": "The customer account ID."}
+                "zone": {
+                    "type": "STRING",
+                    "description": "Warehouse zone (e.g. 'cold_storage', 'loading_dock').",
+                }
             },
-            "required": ["account_id"],
+            "required": ["zone"],
         }
 
     @property
     def prompt_instruction(self) -> Optional[str]:
-        """Usage rules and verbal guidelines injected into the effective system prompt."""
         return (
-            "• ACCOUNT STATUS RULE (`my_tool`):\n"
-            "  1. Only invoke this tool when the user asks for account status.\n"
-            "  2. Report the balance in 1 spoken sentence without reading internal ledger codes."
+            "• WAREHOUSE SENSOR RULE (`read_warehouse_sensors`):\n"
+            "  1. Call when asked about temperature or warehouse conditions.\n"
+            "  2. Report both readings in a conversational tone.\n"
+            "  3. Do not invent readings."
         )
 
     async def execute(self, args: Dict[str, Any], context: ToolExecutionContext) -> ToolResult:
-        """Asynchronous execution logic."""
-        account_id = args.get("account_id", "")
-        # ... fetch data ...
+        zone = args.get("zone", "main_floor")
+        temp_c = 4.2 if zone == "cold_storage" else 22.5
+        humidity = 85.0 if zone == "cold_storage" else 45.0
+
         return ToolResult(
             status="success",
-            message="Account is active with a balance of $120.",
-            data={"balance": 120.0, "status": "active"},
+            message=f"Zone '{zone}': {temp_c}°C, {humidity}% humidity.",
+            data={"zone": zone, "temp_c": temp_c, "humidity": humidity},
+            jit_instruction=(
+                f"State the {zone} conditions clearly in 1 spoken sentence. "
+                "Flag if temperature is outside the safe range."
+            ),
         )
 ```
 
 ---
 
-## 2. Per-Tool Prompt Templates & Dynamic Composition
+## 4. Dynamic Prompt Composition
 
-### The Problem with Monolithic Prompts
-In traditional voice agents, developers write massive, 200-line system prompts containing usage rules for every single tool. When you add, remove, or modify a tool, you have to carefully edit the monolithic prompt, leading to prompt drift and hallucinations.
+### The problem with monolithic prompts
+Traditional voice agents hardcode tool usage rules into one giant system prompt. When tools change, the prompt drifts.
 
-### The Solution: Self-Describing Tools
-In `edgevoiceai`, every tool defines its own `@property prompt_instruction`.
-
-When tools are registered in the `ToolRegistry`:
-```python
-tools = ToolRegistry()
-tools.register(AppointmentTool())
-tools.register(WhatsAppNotificationTool(config=whatsapp_config))
-tools.register(KnowledgeBaseTool(...))
-```
-
-The framework automatically compiles all active instructions into a clean prompt section:
+### The solution: Self-describing tools
+Each tool declares its own `prompt_instruction`. When registered, `ToolRegistry.build_tools_instruction()` aggregates them:
 
 ```text
 [ACTIVE TOOLS & USAGE RULES]
 • APPOINTMENT BOOKING PROTOCOL (`book_appointment`):
-  1. Only invoke this tool when the user explicitly requests to book a visit.
-  2. Verbally ask for their preferred day and service type before booking.
-  3. Confirm the appointment in 1 concise spoken sentence.
+  1. Only invoke when the user explicitly requests to book.
+  2. Ask for day and service before booking.
+  3. Confirm in 1 concise spoken sentence.
 
-• NOTIFICATION & MESSAGING PROTOCOL (`send_whatsapp_message`):
-  1. When the user asks to send an answer or provides their phone number, DO NOT call `send_whatsapp_message` in that turn.
-  2. First say verbally: 'Your phone number is [phone_number], correct?' and stop speaking.
-  3. Only in the subsequent turn, after the user confirms (e.g. 'yes/correct'), call `send_whatsapp_message`.
-  4. Never invent or use dummy phone numbers like '0000000000'.
+• KNOWLEDGE RETRIEVAL RULE (`search_knowledge`):
+  1. Call when asked factual or domain questions.
+  2. Base your response strictly on retrieved knowledge in 1-2 sentences.
 ```
 
-When `VoiceAgent.build_effective_system_instruction()` runs, it combines:
-1. **Base Persona Prompt** (identity & voice tone)
-2. **User Memory / Profile Context** (known user facts)
-3. **Active Tool Rules** (aggregated dynamically via `tools.build_tools_instruction()`)
+`VoiceAgent` automatically injects this alongside the base persona prompt during the Gemini Live handshake.
 
 ---
 
-## 3. The Strict 2-Turn Confirmation Pattern
+## 5. The 2-Turn Confirmation Pattern
 
-Outbound notifications (SMS, WhatsApp, emails) or financial actions should never be triggered on the first turn. If a user says *"Send that to my WhatsApp at 9876543210"*, the model might mishear a digit or dispatch prematurely.
-
-`edgevoiceai` includes a built-in `TwoTurnConfirmationNotificationTool` that enforces a verbal confirmation gate:
+Outbound actions (sending messages, booking, payments) should never trigger on the first turn.
 
 ```mermaid
 sequenceDiagram
@@ -116,131 +185,93 @@ sequenceDiagram
     participant Tool as TwoTurnConfirmationTool
 
     User->>Agent: "Send the summary to 9876543210 on WhatsApp"
-    Note over Agent: Turn 1: Gate Closed
-    Agent->>User: "Your phone number is 9876543210, right?"
-    User->>Agent: "Yes, that's correct."
-    Note over Agent: Turn 2: Gate Verified
+    Note over Agent: Turn 1 — Gate Closed
+    Agent->>User: "Your phone number is 9876543210, correct?"
+    User->>Agent: "Yes, that's right."
+    Note over Agent: Turn 2 — Gate Verified
     Agent->>Tool: execute(phone="9876543210", message="...")
     Tool-->>Agent: ToolResult(status="sent")
-    Agent->>User: "I have dispatched the details to your WhatsApp!"
+    Agent->>User: "Sent to your WhatsApp!"
 ```
 
-To create your own 2-turn confirmation tool, inherit from `TwoTurnConfirmationNotificationTool`:
+Build your own with `TwoTurnConfirmationNotificationTool`:
 
 ```python
-from edgevoiceai import TwoTurnConfirmationNotificationTool, ToolExecutionContext, ToolResult
+from edgevoiceai import TwoTurnConfirmationNotificationTool
 
-class SecureOrderCancellationTool(TwoTurnConfirmationNotificationTool):
-    @property
-    def name(self) -> str:
-        return "cancel_customer_order"
+async def send_sms(target: str, content: str) -> dict:
+    await sms_api.send(to=target, body=content)
+    return {"status": "sent"}
 
-    @property
-    def description(self) -> str:
-        return "Cancels a customer order after explicit verbal 2-turn confirmation."
-
-    async def _send_notification(self, target: str, content: str) -> None:
-        # target is the verified Order ID
-        await order_db.cancel_order(order_id=target, reason=content)
+sms_tool = TwoTurnConfirmationNotificationTool(
+    name="send_sms",
+    description="Sends an SMS after explicit 2-turn confirmation.",
+    parameters_schema={
+        "type": "OBJECT",
+        "properties": {
+            "phone_number": {"type": "STRING", "description": "Recipient phone number."},
+            "message_text": {"type": "STRING", "description": "SMS body text."},
+        },
+        "required": ["phone_number", "message_text"],
+    },
+    sender_func=send_sms,
+    phone_param="phone_number",
+    text_param="message_text",
+)
 ```
 
 ---
 
-## 4. Understanding `ToolResult`
-
-The return value of `execute()` is a `ToolResult` dataclass:
+## 6. Understanding `ToolResult`
 
 ```python
 @dataclass
 class ToolResult:
-    status: str                         # "success", "error", "pending_confirmation", etc.
-    message: Optional[str] = None       # Concise text feedback for Gemini's next turn
-    data: Optional[Dict[str, Any]] = None  # Structured data payload
-    jit_instruction: Optional[str] = None # Just-In-Time instruction for the model
-    client_event: Optional[Dict[str, Any]] = None # Optional event pushed to UI clients
-    queued_audio_url: Optional[str] = None # Audio file to play immediately after AI speech
+    status: str = "success"              # "success", "error", "confirmation_required", etc.
+    message: Optional[str] = None        # Text feedback for Gemini's next turn
+    data: Dict[str, Any] = ...           # Structured data payload
+    jit_instruction: Optional[str] = None  # Dynamic guidance injected only for this turn
+    client_event: Optional[Dict] = None  # Event pushed to UI clients
+    queued_audio_url: Optional[str] = None  # Audio file to play after AI speech
 ```
 
-### Just-In-Time (JIT) Instructions
-A JIT instruction gives dynamic, context-specific guidance to Gemini for that specific turn only:
+### Just-In-Time (JIT) instructions
+
+A JIT instruction gives dynamic, context-specific guidance to Gemini for **that turn only** — without cluttering the global system prompt:
 
 ```python
 return ToolResult(
     status="success",
-    message="Sensor temperature is 42 degrees Celsius.",
+    message="Motor temperature is 42°C.",
     jit_instruction=(
-        "Warn the user immediately that the machine temperature is critical. "
-        "Recommend shutting down the motor in 1 spoken sentence."
-    )
+        "Warn the user that the motor temperature is critical. "
+        "Recommend shutting it down in 1 spoken sentence."
+    ),
 )
 ```
 
-Gemini receives this instruction in the `functionResponse` payload and immediately acts on it without cluttering the global system prompt.
-
 ---
 
-## 5. Complete Example: Weather & Environmental Sensor Tool
+## 7. `ToolRegistry` — Mixing `@tool` and `BaseTool`
 
-Here is a complete, copy-pasteable example of a custom hardware telemetry tool:
+`ToolRegistry` accepts plain functions, `FunctionTool` instances, and `BaseTool` subclasses interchangeably:
 
 ```python
-import asyncio
-from typing import Any, Dict
-from edgevoiceai import BaseTool, ToolExecutionContext, ToolResult, ToolRegistry
+from edgevoiceai import ToolRegistry
 
-class WarehouseSensorTool(BaseTool):
-    """Monitors live warehouse humidity and temperature sensors."""
+registry = ToolRegistry([
+    check_order_status,       # plain @tool function
+    get_product_info,         # another @tool
+    WarehouseSensorTool(),    # BaseTool subclass
+])
 
-    @property
-    def name(self) -> str:
-        return "read_warehouse_sensors"
-
-    @property
-    def description(self) -> str:
-        return "Reads current temperature and humidity telemetry from warehouse sensors."
-
-    @property
-    def parameters_schema(self) -> Dict[str, Any]:
-        return {
-            "type": "OBJECT",
-            "properties": {
-                "zone": {
-                    "type": "STRING",
-                    "description": "Warehouse zone name (e.g. 'cold_storage', 'loading_dock').",
-                }
-            },
-            "required": ["zone"],
-        }
-
-    @property
-    def prompt_instruction(self) -> str:
-        return (
-            "• WAREHOUSE SENSOR RULE (`read_warehouse_sensors`):\n"
-            "  1. When the user asks about temperature or warehouse conditions, call this tool.\n"
-            "  2. Report both temperature and humidity in a conversational tone.\n"
-            "  3. Do not invent readings without calling the tool."
-        )
-
-    async def execute(self, args: Dict[str, Any], context: ToolExecutionContext) -> ToolResult:
-        zone = args.get("zone", "cold_storage")
-
-        # Simulate hardware sensor read
-        temp_c = 4.2 if zone == "cold_storage" else 22.5
-        humidity = 85.0 if zone == "cold_storage" else 45.0
-
-        return ToolResult(
-            status="success",
-            message=f"Zone '{zone}' reading: {temp_c}°C, {humidity}% humidity.",
-            data={"zone": zone, "temp_c": temp_c, "humidity": humidity},
-            jit_instruction=(
-                f"State the {zone} conditions clearly in 1 spoken sentence. "
-                "Confirm that temperature is within optimal range."
-            ),
-        )
-
-
-# Registering into the Registry:
-tools = ToolRegistry()
-tools.register(WarehouseSensorTool())
+agent = VoiceAgent(tools=registry)
 ```
 
+Or register one-by-one:
+
+```python
+registry = ToolRegistry()
+registry.register(check_order_status)
+registry.register(WarehouseSensorTool())
+```

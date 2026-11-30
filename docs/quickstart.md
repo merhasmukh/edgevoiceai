@@ -1,38 +1,42 @@
 # 5-Minute Quickstart Guide
 
-This guide walks you through building and running your first production-ready, full-duplex conversational voice assistant from scratch using `edgevoiceai`.
+This guide walks you through building your first full-duplex conversational voice assistant with `edgevoiceai`.
 
 ---
 
 ## 1. Prerequisites
 
-- **Python**: `>= 3.10` (Python `3.10`, `3.11`, or `3.12` recommended on Windows)
-- **Google Gemini API Key**: [Get an API key from Google AI Studio](https://aistudio.google.com/)
-- **Microphone & Speaker**: Built-in laptop audio, USB headset, or separate USB sound cards on Raspberry Pi.
+- **Python**: `>= 3.10`
+- **Google Gemini API Key**: [Get one from Google AI Studio](https://aistudio.google.com/)
+- **Microphone & Speaker**: Built-in laptop audio, USB headset, or USB sound cards on Raspberry Pi.
 
 ---
 
-## 2. System Audio Dependencies
+## 2. Install
 
-`edgevoiceai` uses **PortAudio** for cross-platform low-latency audio capture and playback.
+```bash
+pip install edgevoiceai
+```
+
+> [!NOTE]
+> `pyaudio` (the audio driver) is **optional** — only needed for the live microphone/speaker loop.
+> Install it with `pip install "edgevoiceai[audio]"` or follow the platform steps below.
 
 === "macOS"
     ```bash
     brew install portaudio
-    pip install pyaudio
+    pip install "edgevoiceai[audio]"
     ```
 
 === "Linux / Raspberry Pi"
     ```bash
-    sudo apt-get update
     sudo apt-get install -y portaudio19-dev libasound2-dev python3-pyaudio
-    pip install pyaudio
+    pip install "edgevoiceai[audio]"
     ```
 
 === "Windows"
     ```powershell
-    # On Python 3.10, 3.11, or 3.12 (pre-compiled binary wheel):
-    pip install pyaudio
+    pip install "edgevoiceai[audio]"
     ```
 
     !!! tip "Windows Python Version Notice"
@@ -50,40 +54,74 @@ This guide walks you through building and running your first production-ready, f
 
 ---
 
-## 3. Environment Configuration
-
-Create a `.env` file in your project root or export the environment variable:
+## 3. Set your API key
 
 ```bash
 export GEMINI_API_KEY="your-gemini-api-key-here"
 ```
 
+`VoiceConfig` and `VoiceAgent` both read `GEMINI_API_KEY` automatically, so you don't need to pass `api_key=` explicitly.
+
 ---
 
-## 4. Complete Runnable Code
-
-Save the following code as `assistant.py`:
+## 4. Minimal example (5 lines)
 
 ```python
-import asyncio
-import os
-from dotenv import load_dotenv
+from edgevoiceai import VoiceAgent
 
-from edgevoiceai import (
-    BaseTool,
-    InMemoryMemoryStore,
-    ToolExecutionContext,
-    ToolRegistry,
-    ToolResult,
-    VoiceAgent,
-    VoiceConfig,
+agent = VoiceAgent(
+    system_instruction="You are Aria, a friendly and concise voice assistant.",
+)
+agent.run()
+```
+
+That's it. `agent.run()` is a **synchronous** wrapper — press `Ctrl+C` to stop.
+
+---
+
+## 5. Adding tools with `@tool`
+
+The `@tool` decorator converts any Python function into a tool — no schema writing required:
+
+```python
+from edgevoiceai import VoiceAgent, tool
+
+@tool
+async def book_appointment(service: str, date_time: str) -> str:
+    """Books a customer appointment for a service and date.
+
+    Args:
+        service: The service type the user wants to book.
+        date_time: The preferred date or time (e.g. 'tomorrow at 3 PM').
+    """
+    booking_id = "APT-992"
+    return f"Appointment confirmed: {service} on {date_time}. Booking ID: {booking_id}."
+
+agent = VoiceAgent(
+    system_instruction=(
+        "You are Aria, a courteous appointment booking assistant. "
+        "Only book appointments when the user explicitly asks. "
+        "Confirm in one spoken sentence."
+    ),
+    tools=[book_appointment],
+    memory=True,
 )
 
-# Load environment variables
-load_dotenv()
+agent.run()
+```
 
+> [!TIP]
+> The `@tool` decorator auto-infers `name`, `description`, and the full Gemini JSON schema from your type hints and Google-style docstring. No manual schema needed.
 
-# ── 1. Define a Custom Tool with its Own Prompt Template ─────────────────────
+---
+
+## 6. Classic `BaseTool` style (full control)
+
+If you need explicit control over the schema or verbal instructions, subclass `BaseTool` directly:
+
+```python
+from edgevoiceai import BaseTool, ToolExecutionContext, ToolResult
+
 class BookAppointmentTool(BaseTool):
     """Schedules a customer consultation appointment."""
 
@@ -100,164 +138,84 @@ class BookAppointmentTool(BaseTool):
         return {
             "type": "OBJECT",
             "properties": {
-                "service": {
-                    "type": "STRING",
-                    "description": "The service type requested by the user.",
-                },
-                "date_time": {
-                    "type": "STRING",
-                    "description": "The requested date or time (e.g. 'tomorrow at 3 PM').",
-                },
+                "service": {"type": "STRING", "description": "The service type requested."},
+                "date_time": {"type": "STRING", "description": "Preferred date/time (e.g. 'tomorrow at 3 PM')."},
             },
             "required": ["service", "date_time"],
         }
 
     @property
     def prompt_instruction(self) -> str:
-        """
-        Self-describing prompt template.
-        The framework automatically composes this into the AI's system prompt!
-        """
         return (
             "• APPOINTMENT BOOKING PROTOCOL (`book_appointment`):\n"
-            "  1. Only invoke this tool when the user explicitly requests to book a visit.\n"
-            "  2. Verbally ask for their preferred day and service type before booking.\n"
-            "  3. Confirm the appointment in 1 concise spoken sentence."
+            "  1. Only invoke when the user explicitly requests to book.\n"
+            "  2. Ask for day and service before booking.\n"
+            "  3. Confirm in 1 concise spoken sentence."
         )
 
     async def execute(self, args: dict, context: ToolExecutionContext) -> ToolResult:
         service = args.get("service", "Consultation")
         date_time = args.get("date_time", "soon")
-        booking_id = "APT-992"
-
-        print(f"\n📅 [Booking System] Confirmed: {service} for {date_time} (ID: {booking_id})")
-
         return ToolResult(
             status="confirmed",
-            message=f"Appointment for {service} successfully scheduled for {date_time}. Booking ID is {booking_id}.",
-            data={"booking_id": booking_id, "service": service, "date_time": date_time},
+            message=f"Appointment for {service} on {date_time}. Booking ID: APT-992.",
+            data={"booking_id": "APT-992", "service": service, "date_time": date_time},
         )
-
-
-# ── 2. Main Voice Application Runner ─────────────────────────────────────────
-async def main() -> None:
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        print("❌ Error: GEMINI_API_KEY environment variable is not set.")
-        return
-
-    # A. Register Tools
-    tools = ToolRegistry()
-    tools.register(BookAppointmentTool())
-
-    # B. Configure Voice Agent
-    config = VoiceConfig(
-        api_key=api_key,
-        model="gemini-3.1-flash-live-preview",  # Live bidirectional WebSocket model
-        voice="Puck",                          # Voice name: Puck, Charon, Aoede, Fenrir, Kore
-        system_instruction=(
-            "You are Aria, an intelligent and courteous Voice AI assistant. "
-            "Speak naturally, concisely (1-2 sentences), and warmly in English."
-        ),
-        # Hardware audio defaults (set None for system default mic & speaker)
-        input_device=None,
-        output_device=None,
-    )
-
-    # C. Instantiate Orchestrator
-    agent = VoiceAgent(
-        config=config,
-        tools=tools,
-        memory=InMemoryMemoryStore(),
-    )
-
-    # D. Register Event Callbacks
-    agent.on_turn_complete = lambda text: print(f"\n🤖 [AI]: {text}")
-    agent.on_interrupted = lambda: print("\n⚡ [User Interrupted AI]")
-    agent.on_tool_executed = lambda name, args, res: print(f"🔧 [Tool Executed]: {name}")
-
-    # Inspect the dynamically composed system prompt
-    session_id = "user_quickstart_session"
-    effective_prompt = await agent.build_effective_system_instruction(session_id)
-    print("\n" + "=" * 60)
-    print("📝 DYNAMICALLY COMPOSED SYSTEM PROMPT:")
-    print("=" * 60)
-    print(effective_prompt)
-    print("=" * 60 + "\n")
-
-    # E. Start Real-Time Voice Loop
-    print("🎙️ Starting full-duplex voice loop. Speak into your microphone...")
-    print("   (Press Ctrl+C to stop)")
-    try:
-        await agent.run_edge(session_id=session_id)
-    except (KeyboardInterrupt, asyncio.CancelledError):
-        print("\n👋 Stopping voice assistant...")
-        agent.stop()
-
-
-if __name__ == "__main__":
-    try:
-        asyncio.run(main())
-    except KeyboardInterrupt:
-        pass
 ```
 
----
+Then wire it up:
 
-## 5. How It Works
-
-### Step A: Dynamic Prompt Composition
-Notice that you did not have to hardcode tool guidelines into your persona prompt. When you implement:
 ```python
-@property
-def prompt_instruction(self) -> str:
-    ...
-```
-`ToolRegistry.build_tools_instruction()` aggregates all active tool rules and `VoiceAgent` automatically injects them into the Gemini handshake. If you add or remove tools dynamically, the system prompt stays 100% in sync.
+from edgevoiceai import VoiceAgent, VoiceConfig, InMemoryMemoryStore
 
-### Step B: Low-Latency Streaming & VAD
-`VoiceAgent.run_edge()` opens a native 16kHz microphone stream. The built-in `VoiceActivityDetector` monitors audio energy (RMS) and keeps syllable onsets intact so words like *"Yes"* or *"Hey"* are never clipped.
+config = VoiceConfig(
+    api_key="your-key",   # or omit — reads GEMINI_API_KEY env var
+    model="gemini-3.1-flash-live-preview",
+    voice="Puck",
+    system_instruction="You are Aria, a courteous voice assistant.",
+)
 
-### Step C: Seamless Barge-In (Interruption)
-If the assistant is speaking through your speakers and you start talking, the framework detects your voice streak and clears the speaker queue in **< 50 milliseconds**, seamlessly yielding the turn back to you.
+agent = VoiceAgent(
+    config=config,
+    tools=[BookAppointmentTool()],
+    memory=InMemoryMemoryStore(),
+)
 
----
-
-## 6. Run Your Assistant
-
-Execute the script:
-```bash
-python assistant.py
-```
-
-Expected output:
-```text
-============================================================
-🎙️  [VOICE AGENT INITIALIZED]
-============================================================
-  Model            : gemini-3.1-flash-live-preview
-  Voice            : Puck
-  Mic Device       : Default
-  Speaker Device   : Default
-  Interrupt Thresh : 2500
-  Noise Gate Thresh: 250
-============================================================
-
-🔗 Connecting to Gemini Live (gemini-3.1-flash-live-preview)...
-✅ [Gemini Live Connected & Ready!]
-🎙️ [Greeting Triggered] — Assistant is introducing itself.
-
-🤖 [AI]: Hello! I am ready to assist you.
-
-🎤 [Voice detected: RMS 410]
-🤖 [AI]: I can certainly help you book an appointment. Which day and service would you prefer?
+agent.run()
 ```
 
 ---
 
-## 7. Next Steps
+## 7. How it works
 
-- **[Deep-Dive: Custom Tools & Prompt Templates](guides/custom-tools.md)**: Master the 2-turn confirmation gate and Just-In-Time instructions.
-- **[Hardware Audio & Edge Routing](guides/hardware-audio.md)**: Configure USB microphones and I2S DACs on Raspberry Pi or Linux.
-- **[WhatsApp Notifications](guides/whatsapp-integration.md)**: Send summaries directly to users' phones with phone verification.
+| Step | What happens |
+|---|---|
+| **Dynamic prompt composition** | `ToolRegistry` aggregates every tool's `prompt_instruction` and injects it into Gemini's setup handshake automatically. |
+| **Low-latency streaming** | `run_edge()` opens a native 16kHz mic stream. `VoiceActivityDetector` gates energy so short words like *"Yes"* are never clipped. |
+| **Barge-in** | If the assistant is speaking and you start talking, the speaker buffer clears in <50 ms. |
+| **Memory** | Each AI turn is recorded automatically. `memory.build_context_prompt()` injects known user facts into every session prompt. |
 
+---
+
+## 8. Run options
+
+```python
+# Sync (blocks current thread — simplest)
+agent.run()
+
+# Async (use inside an existing event loop)
+await agent.run_edge(session_id="user_123")
+
+# Stop from another thread or callback
+agent.stop()
+```
+
+---
+
+## 9. Next steps
+
+- **[Custom Tools & Prompt Templates](guides/custom-tools.md)** — `@tool` decorator, `BaseTool`, JIT instructions, 2-turn confirmation.
+- **[RAG & Vector Stores](guides/rag-vector-stores.md)** — Index documents with `add_texts()` or `KnowledgeBaseTool.from_texts()`.
+- **[Memory & Profiles](guides/memory-and-profiles.md)** — In-memory and SQLite stores, entity extraction.
+- **[WhatsApp Notifications](guides/whatsapp-integration.md)** — Multi-gateway, 2-turn gate, phone normalization.
+- **[Hardware Audio & Edge Routing](guides/hardware-audio.md)** — USB mics, I2S DACs, Raspberry Pi.

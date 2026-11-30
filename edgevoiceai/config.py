@@ -5,6 +5,7 @@ Defines parameters for audio streaming, model setup, VAD, edge devices, notifica
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from typing import Any
 from edgevoiceai.notifications.whatsapp import WhatsAppConfig
@@ -13,7 +14,9 @@ from edgevoiceai.notifications.whatsapp import WhatsAppConfig
 @dataclass
 class AudioConfig:
     """
-    Configuration for microphone input, speaker output, and Voice Activity Detection (VAD).
+    Central configuration object for a VoiceAgent instance.
+    Compatible with Raspberry Pi, Linux, macOS, and Windows.
+    If `api_key` is omitted, falls back to the `GEMINI_API_KEY` environment variable.
     """
     # Audio Hardware Device Routing (independent input/output)
     input_device: int | str | None = None
@@ -104,36 +107,6 @@ class VoiceConfig:
     metadata: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
-        # Sync flat properties with audio config if explicitly provided
-        if self.input_device is not None:
-            self.audio.input_device = self.input_device
-        else:
-            self.input_device = self.audio.input_device
+        if not self.api_key:
+            self.api_key = os.environ.get("GEMINI_API_KEY", "").strip()
 
-        if self.output_device is not None:
-            self.audio.output_device = self.output_device
-        else:
-            self.output_device = self.audio.output_device
-
-        if self.interrupt_rms_threshold != 2500:
-            self.audio.interrupt_rms_threshold = self.interrupt_rms_threshold
-        else:
-            self.interrupt_rms_threshold = self.audio.interrupt_rms_threshold
-
-        if self.noise_gate_threshold != 250:
-            self.audio.noise_gate_threshold = self.noise_gate_threshold
-        else:
-            self.noise_gate_threshold = self.audio.noise_gate_threshold
-
-        if self.media_directory != "audio_experiences":
-            self.audio.media_directory = self.media_directory
-        else:
-            self.media_directory = self.audio.media_directory
-
-
-__all__ = [
-    "VoiceConfig",
-    "AudioConfig",
-    "RAGConfig",
-    "WhatsAppConfig",
-]

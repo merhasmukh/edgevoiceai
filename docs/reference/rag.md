@@ -16,6 +16,8 @@ This section documents the Retrieval-Augmented Generation (RAG) pipeline, docume
 
 ## RAGRetriever
 
+Includes `retrieve()`, `add_texts()`, `as_tool()`, `build_context_text()`, and callable interface.
+
 ::: edgevoiceai.rag.retriever
     options:
       show_root_heading: true
@@ -71,6 +73,8 @@ This section documents the Retrieval-Augmented Generation (RAG) pipeline, docume
         - BaseEmbeddingModel
 
 ### GeminiEmbeddings
+
+Supports configurable `dimension` (not hardcoded to 768) across `embed_text`, `embed_query`, and `embed_batch`.
 
 ::: edgevoiceai.rag.embeddings.gemini
     options:

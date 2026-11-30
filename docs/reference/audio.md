@@ -15,14 +15,35 @@ This section documents the hardware discovery, multi-platform rate negotiation, 
 
 ---
 
-## MicrophoneStream & AudioPlayer
+## MicrophoneStream
 
 ::: edgevoiceai.audio.stream
     options:
       show_root_heading: true
       members:
         - MicrophoneStream
+
+---
+
+## AudioPlayer
+
+::: edgevoiceai.audio.player
+    options:
+      show_root_heading: true
+      members:
         - AudioPlayer
+
+---
+
+## Voice Activity Detection (VAD)
+
+::: edgevoiceai.audio.vad
+    options:
+      show_root_heading: true
+      members:
+        - VADConfig
+        - VoiceActivityDetector
+        - compute_rms
 
 ---
 

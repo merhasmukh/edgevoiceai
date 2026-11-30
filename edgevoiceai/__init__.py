@@ -34,6 +34,7 @@ from edgevoiceai.rag.stores.pinecone import PineconeVectorStore
 from edgevoiceai.rag.stores.qdrant import QdrantVectorStore
 from edgevoiceai.tools.audio_tool import AudioPlaybackTool
 from edgevoiceai.tools.base import BaseTool, ToolExecutionContext, ToolResult
+from edgevoiceai.tools.decorator import FunctionTool, tool
 from edgevoiceai.tools.notification_tool import (
     TwoTurnConfirmationNotificationTool,
     default_normalize_phone,
@@ -61,6 +62,8 @@ __all__ = [
     "ToolRegistry",
     "ToolResult",
     "ToolExecutionContext",
+    "tool",
+    "FunctionTool",
     "KnowledgeBaseTool",
     "AudioPlaybackTool",
     "SensorTelemetryTool",

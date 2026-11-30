@@ -6,10 +6,13 @@ media availability notifications, and turn-efficient JIT instructions.
 
 from __future__ import annotations
 
+import logging
 import os
 from typing import Any, Callable, Coroutine, Dict, List, Optional, Sequence, Tuple, Union
 from edgevoiceai.rag.chunk import DocumentChunk
 from edgevoiceai.tools.base import BaseTool, ToolResult, ToolExecutionContext
+
+_logger = logging.getLogger("edgevoiceai.tools.rag")
 
 
 class KnowledgeBaseTool(BaseTool):
@@ -76,16 +79,95 @@ class KnowledgeBaseTool(BaseTool):
     def prompt_instruction(self) -> Optional[str]:
         return self._prompt_instruction
 
+    # ── Factory helpers ──────────────────────────────────────────────────────
+
+    @classmethod
+    async def from_texts(
+        cls,
+        texts: List[str],
+        api_key: Optional[str] = None,
+        name: str = "search_knowledge",
+        description: str = "Searches the knowledge base for relevant information.",
+        titles: Optional[List[str]] = None,
+        metadata: Optional[List[Dict[str, Any]]] = None,
+        query_param: str = "query",
+        prompt_instruction: Optional[str] = None,
+        **kwargs: Any,
+    ) -> "KnowledgeBaseTool":
+        """
+        One-call factory: embed ``texts`` into an in-memory vector store and
+        return a ready-to-use ``KnowledgeBaseTool``.
+
+        Eliminates the manual ``GeminiEmbeddings → InMemoryVectorStore →
+        RAGRetriever → add_texts → KnowledgeBaseTool`` boilerplate for the
+        common 80 % use-case.
+
+        Args:
+            texts: Plain text documents to index.
+            api_key: Gemini API key.  Falls back to ``GEMINI_API_KEY`` env var.
+            name: Tool name exposed to the LLM.
+            description: Tool description exposed to the LLM.
+            titles: Optional titles for each document (parallel to ``texts``).
+            metadata: Optional metadata dicts for each document.
+            query_param: Name of the query parameter in the JSON schema.
+            prompt_instruction: Custom system prompt instruction for this tool.
+            **kwargs: Extra keyword arguments forwarded to ``KnowledgeBaseTool.__init__``.
+
+        Returns:
+            A fully-indexed ``KnowledgeBaseTool`` instance.
+
+        Example::
+
+            kb = await KnowledgeBaseTool.from_texts(
+                texts=["Tomatoes need 25 mm of water per week.", "Apply neem oil for pests."],
+                titles=["Water", "Pest Control"],
+                name="farming_kb",
+                description="Searches farming knowledge.",
+            )
+            agent = VoiceAgent(tools=[kb])
+        """
+        import os
+        from edgevoiceai.rag.embeddings.gemini import GeminiEmbeddings
+        from edgevoiceai.rag.stores.memory import InMemoryVectorStore
+        from edgevoiceai.rag.retriever import RAGRetriever
+
+        resolved_key = api_key or os.environ.get("GEMINI_API_KEY", "")
+        embeddings = GeminiEmbeddings(api_key=resolved_key)
+        store = InMemoryVectorStore()
+        retriever = RAGRetriever(embedding_model=embeddings, vector_store=store)
+        await retriever.add_texts(texts=texts, titles=titles, metadata=metadata)
+
+        parameters_schema: Dict[str, Any] = {
+            "type": "OBJECT",
+            "properties": {
+                query_param: {
+                    "type": "STRING",
+                    "description": "The user's question to search for.",
+                }
+            },
+            "required": [query_param],
+        }
+
+        return cls(
+            name=name,
+            description=description,
+            parameters_schema=parameters_schema,
+            retriever_func=retriever,
+            query_param=query_param,
+            prompt_instruction=prompt_instruction,
+            **kwargs,
+        )
+
 
     async def execute(self, args: Dict[str, Any], context: ToolExecutionContext) -> ToolResult:
         query = args.get(self.query_param, "")
-        print(f"\n🔍 [{self.name}] Searching knowledge base for: '{query}'")
+        _logger.debug("[%s] Searching knowledge base for: '%s'", self.name, query)
 
         # ── 1. Topic Guardrail Check ──────────────────────────────────────────
         if self.topic_guard_func:
             is_related, off_topic_msg = self.topic_guard_func(query)
             if not is_related:
-                print(f"⚠️  [{self.name} Guardrail] Off-topic query blocked: '{query}'")
+                _logger.info("[%s] Off-topic query blocked: '%s'", self.name, query)
                 return ToolResult(
                     status="off_topic",
                     message=off_topic_msg,
@@ -100,7 +182,7 @@ class KnowledgeBaseTool(BaseTool):
                 for m in (raw_matches or [])
             ]
         except Exception as exc:
-            print(f"⚠️  [{self.name}] Vector search error: {exc}")
+            _logger.warning("[%s] Vector search error: %s", self.name, exc)
             return ToolResult(
                 status="error",
                 message=f"Search error: {exc}",
@@ -111,7 +193,7 @@ class KnowledgeBaseTool(BaseTool):
 
         if matches:
             vstore_name = matches[0].get("vector_store", "Vector Store")
-            print(f"✅ [{self.name}] Retrieved {len(matches)} chunks from {vstore_name}.")
+            _logger.debug("[%s] Retrieved %d chunks from %s.", self.name, len(matches), vstore_name)
             results_text = "\n\n".join([
                 f"- [{m.get('title', '')}]: {m.get('text', '')}"
                 for m in matches
@@ -126,10 +208,10 @@ class KnowledgeBaseTool(BaseTool):
                     if os.path.isfile(chk_fp):
                         client_evt = {
                             "type": "experience_available",
-                            "farmer_name": m.get("farmer_name", "હસમુખભાઈ પટેલ"),
-                            "district": m.get("district", "વલસાડ"),
+                            "speaker_name": m.get("speaker_name", m.get("farmer_name", "")),
+                            "district": m.get("district", ""),
                             "audio_url": audio_url,
-                            "experience_years": m.get("experience_years", "૫ વર્ષ"),
+                            "experience_years": m.get("experience_years", ""),
                         }
                         queued_audio = audio_url
                         break
@@ -154,7 +236,7 @@ class KnowledgeBaseTool(BaseTool):
                 queued_audio_url=queued_audio,
             )
         else:
-            print(f"ℹ️ [{self.name}] No matches found for: '{query}'")
+            _logger.debug("[%s] No matches found for: '%s'", self.name, query)
             if self.jit_instruction_builder:
                 jit_inst = self.jit_instruction_builder(query, [])
             else:

@@ -7,8 +7,11 @@ and dynamic Just-In-Time guidance prompts tailored to sensor reading conditions.
 from __future__ import annotations
 
 import asyncio
+import logging
 from typing import Any, Callable, Dict, Optional
 from edgevoiceai.tools.base import BaseTool, ToolResult, ToolExecutionContext
+
+_logger = logging.getLogger("edgevoiceai.tools.sensor")
 
 
 class SensorTelemetryTool(BaseTool):
@@ -23,7 +26,7 @@ class SensorTelemetryTool(BaseTool):
         description: str,
         parameters_schema: Dict[str, Any],
         reader_func: Callable[[], Dict[str, Any]],
-        client_event_type: str = "soil_moisture_reading",
+        client_event_type: str = "sensor_reading",
         jit_instruction_builder: Optional[Callable[[Dict[str, Any]], str]] = None,
         terminal_formatter: Optional[Callable[[Dict[str, Any]], None]] = None,
         prompt_instruction: Optional[str] = None,
@@ -67,7 +70,7 @@ class SensorTelemetryTool(BaseTool):
             try:
                 self.terminal_formatter(sensor_data)
             except Exception as fmt_exc:
-                print(f"⚠️ [{self.name}] Terminal formatting error: {fmt_exc}")
+                _logger.warning("[%s] Terminal formatting error: %s", self.name, fmt_exc)
 
         # Broadcast reading event to client
         client_evt = {
