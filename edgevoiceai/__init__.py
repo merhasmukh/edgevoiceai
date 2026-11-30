@@ -44,7 +44,7 @@ from edgevoiceai.tools.rag_tool import KnowledgeBaseTool
 from edgevoiceai.tools.registry import ToolRegistry
 from edgevoiceai.tools.sensor_tool import SensorTelemetryTool
 
-__version__ = "0.1.2"
+__version__ = "0.2.0"
 
 
 __all__ = [
