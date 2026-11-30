@@ -48,10 +48,11 @@ asyncio.run(example())
 
 Output:
 ```text
-[KNOWN USER CONTEXT & PROFILE]
-• user_name: Rohan Sharma
-• city: Mumbai
-• tier: Premium Gold
+[KNOWN USER CONTEXT]
+• User Name: Rohan Sharma
+• City: Mumbai
+• Tier: Premium Gold
+(Use these known details naturally; do not repeatedly re-ask the user for them)
 ```
 
 ---
@@ -66,7 +67,7 @@ from edgevoiceai import SQLiteMemoryStore
 memory = SQLiteMemoryStore(db_path="conversations.db")
 ```
 
-The database automatically initializes the required `conversations`, `messages`, and `user_profiles` tables.
+The database automatically initializes the required `voice_sessions`, `voice_messages`, and `voice_profiles` tables.
 
 ---
 

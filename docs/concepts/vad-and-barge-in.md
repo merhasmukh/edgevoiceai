@@ -6,7 +6,7 @@ Natural human conversation requires seamless interruptions (barge-in) and accura
 
 ## 1. How VAD Works on the Edge
 
-Speech detection happens in real-time inside `MicrophoneStream` and `VoiceAgent._capture_and_send` using Root Mean Square (RMS) energy calculation on 16-bit PCM audio.
+Speech detection happens in real-time inside `MicrophoneStream` and `VoiceAgent`'s `mic_to_gemini` loop using Root Mean Square (RMS) energy calculation on 16-bit PCM audio.
 
 ```mermaid
 flowchart TD
@@ -34,12 +34,12 @@ The RMS value represents the sound volume of an audio frame:
 
 $$\text{RMS} = \sqrt{\frac{1}{N} \sum_{i=1}^{N} x_i^2}$$
 
-In Python (`audioop` or native `struct` unpack):
+Using `compute_rms` (built on `struct.unpack` and `math.sqrt`, with no `audioop` dependency):
 
 ```python
-import audioop
+from edgevoiceai import compute_rms
 
-rms = audioop.rms(raw_pcm_chunk, 2)  # 2 bytes per sample for 16-bit PCM
+rms = compute_rms(raw_pcm_chunk)  # 16-bit signed little-endian PCM
 ```
 
 ---
@@ -88,33 +88,33 @@ A momentary click, cough, or acoustic echo spike lasts for 1–2 frames (30–60
 
 ## 4. Hardware Calibration Guide
 
-Different audio environments require different sensitivity profiles:
+Different audio environments require different sensitivity profiles using `VADConfig` (or the corresponding `VoiceConfig` fields, where `streak_trigger` is named `vad_streak_trigger`):
 
 ```python
-from edgevoiceai import AudioConfig
+from edgevoiceai import VADConfig
 
 # Setup for quiet office with USB Headset
-headset_config = AudioConfig(
+headset_config = VADConfig(
     noise_gate_threshold=150,     # Very sensitive mic close to mouth
-    ai_interrupt_threshold=1200,   # Low echo bleed through headphones
+    ai_interrupt_threshold=1200,  # Low echo bleed through headphones
     hang_frames=12,
-    streak_trigger=3
+    streak_trigger=3,
 )
 
 # Setup for laptop built-in mic & built-in speakers (High speaker bleed)
-laptop_config = AudioConfig(
-    noise_gate_threshold=300,
-    ai_interrupt_threshold=2800,   # High threshold to resist loud speaker echo
+laptop_config = VADConfig(
+    noise_gate_threshold=250,
+    ai_interrupt_threshold=2800,  # High threshold to resist loud speaker echo
     hang_frames=15,
-    streak_trigger=4
+    streak_trigger=4,
 )
 
 # Setup for noisy kiosk or agricultural field unit
-field_config = AudioConfig(
+field_config = VADConfig(
     noise_gate_threshold=600,     # Filter out wind / tractor rumble
     ai_interrupt_threshold=3500,
     hang_frames=18,
-    streak_trigger=5
+    streak_trigger=5,
 )
 ```
 

@@ -46,7 +46,7 @@ Unlike traditional voice wrappers that chain disjointed Speech-To-Text (STT) $\r
                  ▼                                      │
 +───────────────────────────────────────────────────────┼───────────────+
 |                  Google Gemini Live Service           │               |
-|                 (gemini-2.0-flash-exp / live)         │               |
+|                (gemini-3.1-flash-live-preview)        │               |
 +───────────────────────────────────────────────────────┼───────────────+
                  │                                      │
                  │ 24kHz Streaming Audio & Tool Calls   │
@@ -166,15 +166,15 @@ class BookAppointmentTool(BaseTool):
             "Always verbally confirm all details before executing book_appointment."
         )
 
-    async def execute(self, params: dict, context: ToolExecutionContext) -> ToolResult:
-        name = params.get("name")
-        date = params.get("date")
-        time = params.get("time")
+    async def execute(self, args: dict, context: ToolExecutionContext) -> ToolResult:
+        name = args.get("name")
+        date = args.get("date")
+        time = args.get("time")
         # In a real app, write to database or calendar API
         return ToolResult(
-            success=True,
+            status="success",
+            message=f"Appointment booked for {name} on {date} at {time}.",
             data={"status": "confirmed", "booking_id": "APT-1001"},
-            user_message=f"Appointment booked for {name} on {date} at {time}.",
         )
 
 
@@ -186,7 +186,7 @@ async def main():
     # Configure the voice session
     config = VoiceConfig(
         api_key=api_key,
-        voice_name="Puck",  # Puck, Charon, Aoede, Fenrir, Kore
+        voice="Puck",  # Puck, Charon, Aoede, Fenrir, Kore
         system_instruction=(
             "You are a friendly, concise voice assistant. "
             "Keep responses natural, conversational, and direct."
@@ -198,15 +198,15 @@ async def main():
     registry.register(BookAppointmentTool())
     memory = InMemoryMemoryStore()
 
-    agent = VoiceAgent(config=config, tools=registry, memory_store=memory)
+    agent = VoiceAgent(config=config, tools=registry, memory=memory)
 
     print("🎙️ Starting Voice Assistant... Speak into your microphone!")
     try:
-        await agent.start()
+        await agent.run_edge()
     except KeyboardInterrupt:
         print("\nStopping...")
     finally:
-        await agent.stop()
+        agent.stop()
 
 
 if __name__ == "__main__":

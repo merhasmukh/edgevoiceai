@@ -111,8 +111,8 @@ If the model hallucinates and attempts to call `send_whatsapp_message` on the ve
 
 ```json
 {
-  "status": "pending_confirmation",
-  "message": "PHONE CONFIRMATION REQUIRED: First ask the user verbally: 'Your phone number is [phone_number], correct?' and stop speaking. Do not send until the user confirms."
+  "status": "confirmation_required",
+  "message": "Phone number 919876543210 recorded, but message is held for verbal confirmation. Please say to the user: 'Your phone number is 9876543210, correct?' and stop. Wait for the user to confirm in the next turn before calling this tool again."
 }
 ```
 

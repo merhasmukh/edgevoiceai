@@ -61,7 +61,7 @@ Dynamically injects caller information retrieved from session storage or SQLite 
 Each tool subclassing `BaseTool` can override `prompt_instruction` to inject instructions that govern how and when the tool may be invoked:
 
 ```python
-class SendWhatsAppMessageTool(BaseTool):
+class WhatsAppNotificationTool(BaseTool):
     # ...
     @property
     def prompt_instruction(self) -> str | None:
@@ -96,9 +96,10 @@ Under the hood:
 ```text
 You are a helpful, concise voice AI assistant.
 
-[CALLER CONTEXT]
-• name: Ramesh Patel
-• phone: +919876543210
+[KNOWN USER CONTEXT]
+• Name: Ramesh Patel
+• Phone: +919876543210
+(Use these known details naturally; do not repeatedly re-ask the user for them)
 
 [ACTIVE TOOLS & USAGE RULES]
 • APPOINTMENT BOOKING RULE:

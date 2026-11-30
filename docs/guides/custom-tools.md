@@ -125,23 +125,31 @@ sequenceDiagram
     Agent->>User: "I have dispatched the details to your WhatsApp!"
 ```
 
-To create your own 2-turn confirmation tool, inherit from `TwoTurnConfirmationNotificationTool`:
+To create your own 2-turn confirmation tool, instantiate `TwoTurnConfirmationNotificationTool` with your `parameters_schema` and async `sender_func`:
 
 ```python
-from edgevoiceai import TwoTurnConfirmationNotificationTool, ToolExecutionContext, ToolResult
+from edgevoiceai import TwoTurnConfirmationNotificationTool
 
-class SecureOrderCancellationTool(TwoTurnConfirmationNotificationTool):
-    @property
-    def name(self) -> str:
-        return "cancel_customer_order"
+async def send_sms_gateway(target: str, content: str) -> dict:
+    # target is the normalized identifier/number returned by normalize_phone_func
+    await sms_api.send(to=target, body=content)
+    return {"status": "sent"}
 
-    @property
-    def description(self) -> str:
-        return "Cancels a customer order after explicit verbal 2-turn confirmation."
-
-    async def _send_notification(self, target: str, content: str) -> None:
-        # target is the verified Order ID
-        await order_db.cancel_order(order_id=target, reason=content)
+sms_tool = TwoTurnConfirmationNotificationTool(
+    name="send_sms_notification",
+    description="Sends an SMS after explicit verbal 2-turn confirmation.",
+    parameters_schema={
+        "type": "OBJECT",
+        "properties": {
+            "phone_number": {"type": "STRING", "description": "Recipient 10-digit mobile number."},
+            "message_text": {"type": "STRING", "description": "SMS body text."},
+        },
+        "required": ["phone_number", "message_text"],
+    },
+    sender_func=send_sms_gateway,
+    phone_param="phone_number",
+    text_param="message_text",
+)
 ```
 
 ---
@@ -153,12 +161,12 @@ The return value of `execute()` is a `ToolResult` dataclass:
 ```python
 @dataclass
 class ToolResult:
-    status: str                         # "success", "error", "pending_confirmation", etc.
-    message: Optional[str] = None       # Concise text feedback for Gemini's next turn
-    data: Optional[Dict[str, Any]] = None  # Structured data payload
-    jit_instruction: Optional[str] = None # Just-In-Time instruction for the model
-    client_event: Optional[Dict[str, Any]] = None # Optional event pushed to UI clients
-    queued_audio_url: Optional[str] = None # Audio file to play immediately after AI speech
+    status: str = "success"                        # "success", "error", "confirmation_required", etc.
+    message: Optional[str] = None                  # Concise text feedback for Gemini's next turn
+    data: Dict[str, Any] = field(default_factory=dict)  # Structured data payload
+    jit_instruction: Optional[str] = None          # Just-In-Time instruction for the model
+    client_event: Optional[Dict[str, Any]] = None  # Optional event pushed to UI clients
+    queued_audio_url: Optional[str] = None         # Audio file to play immediately after AI speech
 ```
 
 ### Just-In-Time (JIT) Instructions
