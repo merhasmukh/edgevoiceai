@@ -617,6 +617,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#10-logging-trace-file-edgevoice_logslog" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Logging &amp; Trace File (edgevoice_logs.log)
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1336,6 +1347,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#10-logging-trace-file-edgevoice_logslog" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Logging &amp; Trace File (edgevoice_logs.log)
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1360,6 +1382,7 @@
 <p>Complete, runnable examples located in the <a href="https://github.com/merhasmukh/edgevoiceai/tree/main/examples"><code>examples/</code></a> directory of the repository. Each example focuses on one capability so you can copy, tweak, and run it directly.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"edgevoiceai[audio]"</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">GEMINI_API_KEY</span><span class="o">=</span><span class="s2">"your-gemini-api-key-here"</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Or add GEMINI_API_KEY=... to a local .env file (auto-loaded)</span>
 </span></code></pre></div>
 <hr />
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
@@ -1416,6 +1439,11 @@
 <td><strong>09. Full Agent</strong></td>
 <td>Combining tools, RAG, SQLite memory, guardrails, and WhatsApp together</td>
 <td><code>examples/09_full_agent.py</code></td>
+</tr>
+<tr>
+<td><strong>10. Logging</strong></td>
+<td>Opt-in rotating trace log (<code>edgevoice_logs.log</code>) &amp; <code>enable_logging()</code></td>
+<td><code>examples/10_logging.py</code></td>
 </tr>
 </tbody>
 </table>
@@ -1597,6 +1625,19 @@
 <hr />
 <h2 id="09-full-featured-production-agent">09. Full-Featured Production Agent<a class="headerlink" href="#09-full-featured-production-agent" title="Permanent link">&para;</a></h2>
 <p>See <a href="https://github.com/merhasmukh/edgevoiceai/blob/main/examples/09_full_agent.py"><code>examples/09_full_agent.py</code></a> for a complete customer support agent combining <code>RAGRetriever</code>, <code>@tool</code> functions, <code>SQLiteMemoryStore</code>, <code>TopicGuard</code>, <code>FarewellDetector</code>, and <code>WhatsAppConfig</code>.</p>
+<hr />
+<h2 id="10-logging-trace-file-edgevoice_logslog">10. Logging &amp; Trace File (<code>edgevoice_logs.log</code>)<a class="headerlink" href="#10-logging-trace-file-edgevoice_logslog" title="Permanent link">&para;</a></h2>
+<p>Enable full structured tracing (VAD, Gemini Live turns, tool calls, RAG, WhatsApp) to a rotating 5 MB log file using <code>enable_logging()</code>, <code>VoiceAgent(..., log_file=...)</code>, or <code>EDGEVOICEAI_LOG_FILE</code>:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">edgevoiceai</span><span class="w"> </span><span class="kn">import</span> <span class="n">VoiceAgent</span><span class="p">,</span> <span class="n">enable_logging</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="n">enable_logging</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="s2">"DEBUG"</span><span class="p">,</span> <span class="n">log_file</span><span class="o">=</span><span class="s2">"edgevoice_logs.log"</span><span class="p">)</span>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="n">agent</span> <span class="o">=</span> <span class="n">VoiceAgent</span><span class="p">(</span>
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>    <span class="n">system_instruction</span><span class="o">=</span><span class="s2">"You are a helpful voice assistant."</span><span class="p">,</span>
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>    <span class="n">log_file</span><span class="o">=</span><span class="s2">"edgevoice_logs.log"</span><span class="p">,</span>
+</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="p">)</span>
+</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="n">agent</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+</span></code></pre></div>
 
 
 
