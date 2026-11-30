@@ -76,6 +76,7 @@ extra_javascript:
 nav:
   - Overview: index.md
   - Quickstart: quickstart.md
+  - Examples: examples.md
   - Guides:
       - Custom Tools & Prompt Templates: guides/custom-tools.md
       - Hardware Audio & Edge Setup: guides/hardware-audio.md
