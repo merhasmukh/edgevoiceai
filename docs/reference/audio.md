@@ -1,6 +1,49 @@
 # Audio & Hardware Reference
 
-This section documents the hardware discovery, multi-platform rate negotiation, non-blocking microphone streaming, and low-latency audio playback components.
+This section documents audio device enumeration, cross-platform microphone capture (`MicrophoneStream`), non-blocking speaker playback (`AudioPlayer`), voice activity detection (`VoiceActivityDetector`), and pre-recorded media playback (`MediaAudioPlayer`).
+
+---
+
+## Quick Usage Examples
+
+### Listing & Selecting Audio Devices
+
+Discover connected microphones/speakers and pass a device index or substring match into `VoiceConfig`:
+
+```python
+from edgevoiceai import AudioDeviceManager, VoiceAgent, VoiceConfig
+
+for dev in AudioDeviceManager.list_devices():
+    print(f"[{dev.index}] {dev.name} (in={dev.max_input_channels}, out={dev.max_output_channels})")
+
+agent = VoiceAgent(
+    config=VoiceConfig(
+        input_device="USB",       # fuzzy substring match or integer index
+        output_device=None,       # use system default output
+    )
+)
+```
+
+### Calibrating VAD & Barge-In Thresholds
+
+Use `VADConfig` and `VoiceActivityDetector` to tune silence gating and interruption sensitivity for quiet headsets vs. noisy kiosks:
+
+```python
+from edgevoiceai import VADConfig, VoiceActivityDetector, compute_rms
+
+vad = VoiceActivityDetector(
+    VADConfig(
+        noise_gate_threshold=250,
+        ai_interrupt_threshold=2800,
+        hang_frames=15,
+        streak_trigger=4,
+    )
+)
+
+# Inside an audio frame loop (16-bit mono PCM bytes):
+# should_stream, frames_to_send = vad.process_chunk(pcm_chunk)
+# rms = compute_rms(pcm_chunk)
+```
 
 ---
 
@@ -54,4 +97,3 @@ This section documents the hardware discovery, multi-platform rate negotiation, 
       show_root_heading: true
       members:
         - MediaAudioPlayer
-
