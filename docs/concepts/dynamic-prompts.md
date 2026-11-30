@@ -58,7 +58,24 @@ Dynamically injects caller information retrieved from session storage or SQLite 
 ```
 
 ### Layer 3: Active Tool Rules & Guardrails
-Each tool subclassing `BaseTool` can override `prompt_instruction` to inject instructions that govern how and when the tool may be invoked:
+Each tool can define a `prompt_instruction` — either via `@tool(prompt_instruction=...)` / `@agent.tool(prompt_instruction=...)` or by overriding the `prompt_instruction` property on a `BaseTool` subclass:
+
+```python
+from edgevoiceai import tool
+
+@tool(
+    prompt_instruction=(
+        "• APPOINTMENT BOOKING PROTOCOL (`book_appointment`):\n"
+        "  1. Verbally confirm date and time with the user before booking.\n"
+        "  2. Confirm the booking in 1 concise spoken sentence."
+    )
+)
+async def book_appointment(date: str, time: str) -> str:
+    """Books an appointment slot."""
+    return f"Booked for {date} at {time}."
+```
+
+For class-based tools like `WhatsAppNotificationTool(BaseTool)`:
 
 ```python
 class WhatsAppNotificationTool(BaseTool):

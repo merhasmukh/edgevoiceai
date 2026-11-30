@@ -6,9 +6,12 @@ and graceful AI direct narration fallback when media files are not found.
 
 from __future__ import annotations
 
+import logging
 import os
 from typing import Any, Callable, Dict, Optional
 from edgevoiceai.tools.base import BaseTool, ToolResult, ToolExecutionContext
+
+_logger = logging.getLogger("edgevoiceai.tools.audio")
 
 
 class AudioPlaybackTool(BaseTool):
@@ -23,13 +26,13 @@ class AudioPlaybackTool(BaseTool):
         parameters_schema: Dict[str, Any],
         media_directory: str = "audio_experiences",
         default_audio_url: str = "",
-        speaker_name_field: str = "farmer_name",
+        speaker_name_field: str = "speaker_name",
         default_speaker_name: str = "",
         district_field: str = "district",
         default_district: str = "",
         experience_years_field: str = "experience_years",
         default_experience_years: str = "",
-        client_event_type: str = "play_experience_audio",
+        client_event_type: str = "audio_playback",
         success_status: str = "queued",
         not_found_status: str = "audio_not_found",
         success_message_builder: Optional[Callable[[Dict[str, Any]], str]] = None,
@@ -92,10 +95,10 @@ class AudioPlaybackTool(BaseTool):
         }
 
         if os.path.isfile(filepath):
-            print(f"🎙️ [Audio Playback Tool] Found '{filename}' for '{speaker}' ({district})")
+            _logger.debug("[AudioPlaybackTool] Found '%s' for '%s' (%s).", filename, speaker, district)
             client_evt = {
                 "type": self.client_event_type,
-                "farmer_name": speaker,
+                "speaker_name": speaker,
                 "district": district,
                 "audio_url": audio_url,
                 "experience_years": years,
@@ -103,7 +106,7 @@ class AudioPlaybackTool(BaseTool):
             if self.success_message_builder:
                 msg = self.success_message_builder(info)
             else:
-                msg = f"{speaker} ({district}) નો ઓડિયો અનુભવ AI બોલવાનું પૂરું કરે પછી શરૂ થશે."
+                msg = f"Audio for {speaker} will play after the AI finishes speaking."
 
             return ToolResult(
                 status=self.success_status,
@@ -112,15 +115,14 @@ class AudioPlaybackTool(BaseTool):
                 queued_audio_url=audio_url,
             )
         else:
-            print(f"ℹ️ [Audio Playback Tool] Audio file not found at: {filepath} — falling back to AI narration.")
+            _logger.info("[AudioPlaybackTool] Audio file not found at: %s — falling back to AI narration.", filepath)
             if self.fallback_narrate_builder:
                 fallback_msg = self.fallback_narrate_builder(info)
             else:
                 fallback_msg = (
-                    f"ધ્યાન આપો: {speaker} ({district}) માટે કોઈ રેકોર્ડ કરેલી ઓડિયો કે વિડીયો ફાઇલ ઉપલબ્ધ નથી! "
-                    f"તેથી ઓડિયો પ્લે થશે નહીં. "
-                    f"કૃપા કરીને તમે પોતે જ તમારા અવાજમાં અત્યારે જ આ ખેડૂત ({speaker}, જિલ્લો: {district}) નો સંપૂર્ણ જાત-અનુભવ "
-                    f"— પાક, પ્રાકૃતિક પદ્ધતિઓ, ખર્ચમાં બચત, ચોખ્ખો નફો અને તેમની પ્રેરણાદાયી સલાહ — સ્નેહપૂર્વક અને વિગતવાર બોલીને ખેડૂતને સંભળાવો."
+                    f"No recorded audio file found for {speaker}"
+                    + (f" ({district})" if district else "")
+                    + ". Please narrate the content directly to the user."
                 )
 
             return ToolResult(

@@ -16,7 +16,7 @@
 
 ## 🌟 Overview
 
-**EdgeVoiceAI** is a developer-first Python library designed to build low-latency, full-duplex conversational voice assistants from scratch. It connects physical hardware microphones and speakers directly with Google Gemini's real-time bidirectional streaming API (`bidiGenerateContent`), enabling natural spoken interactions with instant turn-taking and conversational barge-in interruptions.
+**EdgeVoiceAI** is a developer-first Python library for building low-latency, full-duplex conversational voice assistants. It connects physical hardware microphones and speakers directly with Google Gemini's real-time bidirectional streaming API (`bidiGenerateContent`), enabling natural spoken interactions with instant turn-taking and barge-in interruptions.
 
 Unlike traditional voice wrappers that chain disjointed Speech-To-Text (STT) $\rightarrow$ LLM $\rightarrow$ Text-To-Speech (TTS) pipelines with noticeable latency, EdgeVoiceAI operates over a single, continuous, bidirectional audio WebSocket connection.
 
@@ -70,11 +70,12 @@ Unlike traditional voice wrappers that chain disjointed Speech-To-Text (STT) $\r
 ## ✨ Key Features
 
 - **⚡ Ultra-Low Latency & Instant Barge-In**: Real-time 16kHz continuous streaming. When you speak while the assistant responds, playback clears instantly (<50ms) to yield the floor naturally.
-- **🧩 Self-Describing Tools with Prompt Composition**: Each tool declares its own JSON schema, execution callback, and prompt etiquette instructions (`prompt_instruction`). The framework automatically synthesizes these instructions into the agent's system prompt.
-- **🎙️ Cross-Platform Audio Engine**: Powered by PortAudio with automatic hardware enumeration across macOS (CoreAudio), Linux / Raspberry Pi (ALSA/PulseAudio), and Windows (WASAPI/MME).
-- **🔍 Plug-and-Play RAG Integration**: Built-in `RAGRetriever` with chunking and native vector store backends for `InMemoryVectorStore`, `QdrantVectorStore`, and `PineconeVectorStore`.
+- **🧩 `@tool` Decorator & Self-Describing Tools**: Turn any sync/async Python function into a tool with `@tool` (auto-infers name, description, and Gemini JSON schema from type hints & docstrings), or subclass `BaseTool` for full control.
+- **🎙️ Cross-Platform Audio Engine**: Powered by PortAudio (`edgevoiceai[audio]`) with automatic hardware enumeration across macOS (CoreAudio), Linux / Raspberry Pi (ALSA/PulseAudio), and Windows (WASAPI/MME).
+- **🔍 Plug-and-Play RAG Integration**: One-line `KnowledgeBaseTool.from_texts(...)`, `RAGRetriever.add_texts(...)`, and `retriever.as_tool(...)` backed by `InMemoryVectorStore`, `QdrantVectorStore`, or `PineconeVectorStore`.
+- **🧠 Simple Memory**: `memory=True` for instant `InMemoryMemoryStore`, or `SQLiteMemoryStore("history.db")` for persistence across restarts.
 - **🛡️ Conversational Guardrails**: Turn-aware farewell detectors, topic safety guards, and entity memory management.
-- **📲 Built-in Notification Tools**: Two-turn confirmation WhatsApp dispatch tool with phone number normalization.
+- **📲 Built-in Notification Tools**: Two-turn confirmation WhatsApp dispatch tool with format-agnostic phone number normalization.
 
 ---
 
@@ -82,7 +83,7 @@ Unlike traditional voice wrappers that chain disjointed Speech-To-Text (STT) $\r
 
 ### 1. Install System Audio Dependencies (PortAudio)
 
-EdgeVoiceAI uses PortAudio for native, cross-platform audio streaming.
+EdgeVoiceAI uses PortAudio for native, cross-platform audio streaming (`pyaudio` is optional and installed via the `[audio]` extra).
 
 - **macOS**:
   ```bash
@@ -94,13 +95,16 @@ EdgeVoiceAI uses PortAudio for native, cross-platform audio streaming.
   sudo apt-get install -y portaudio19-dev libasound2-dev python3-pyaudio
   ```
 - **Windows**:
-  Pre-compiled wheels are included automatically via `pyaudio`.
+  Pre-compiled wheels are included automatically via `edgevoiceai[audio]`.
 
 ### 2. Install EdgeVoiceAI via pip
 
 ```bash
-# Core package
+# Core package (no PyAudio required — great for headless/server/RAG testing)
 pip install edgevoiceai
+
+# With live microphone & speaker audio support
+pip install "edgevoiceai[audio]"
 
 # With specific optional extras
 pip install "edgevoiceai[qdrant]"    # Qdrant vector store support
@@ -124,94 +128,36 @@ export GEMINI_API_KEY="your-google-ai-studio-api-key"
 ### 2. Run a Full-Duplex Voice Assistant
 
 ```python
-import asyncio
-import os
-from edgevoiceai import (
-    BaseTool,
-    InMemoryMemoryStore,
-    ToolExecutionContext,
-    ToolRegistry,
-    ToolResult,
-    VoiceAgent,
-    VoiceConfig,
+from edgevoiceai import VoiceAgent, tool
+
+
+@tool(prompt_instruction="Always verbally confirm the date and time before booking.")
+async def book_appointment(name: str, date: str, time: str) -> str:
+    """Schedules a consultation appointment for the user.
+
+    Args:
+        name: Customer name.
+        date: Date of appointment (YYYY-MM-DD).
+        time: Time (e.g. '10:00 AM').
+    """
+    return f"Appointment booked for {name} on {date} at {time}."
+
+
+agent = VoiceAgent(
+    system_instruction=(
+        "You are a friendly, concise voice assistant. "
+        "Keep responses natural, conversational, and direct."
+    ),
+    voice="Puck",         # Puck, Charon, Aoede, Fenrir, Kore
+    tools=[book_appointment],
+    memory=True,          # Auto-creates InMemoryMemoryStore
 )
 
-
-# Define a custom tool with prompt instructions
-class BookAppointmentTool(BaseTool):
-    @property
-    def name(self) -> str:
-        return "book_appointment"
-
-    @property
-    def description(self) -> str:
-        return "Schedules a consultation appointment for the user."
-
-    @property
-    def parameters_schema(self) -> dict:
-        return {
-            "type": "object",
-            "properties": {
-                "name": {"type": "string", "description": "Customer name"},
-                "date": {"type": "string", "description": "Date of appointment (YYYY-MM-DD)"},
-                "time": {"type": "string", "description": "Time (e.g. 10:00 AM)"},
-            },
-            "required": ["name", "date", "time"],
-        }
-
-    @property
-    def prompt_instruction(self) -> str:
-        return (
-            "When scheduling, ask for the customer's name, desired date, and preferred time. "
-            "Always verbally confirm all details before executing book_appointment."
-        )
-
-    async def execute(self, args: dict, context: ToolExecutionContext) -> ToolResult:
-        name = args.get("name")
-        date = args.get("date")
-        time = args.get("time")
-        # In a real app, write to database or calendar API
-        return ToolResult(
-            status="success",
-            message=f"Appointment booked for {name} on {date} at {time}.",
-            data={"status": "confirmed", "booking_id": "APT-1001"},
-        )
-
-
-async def main():
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key:
-        raise ValueError("Please set the GEMINI_API_KEY environment variable.")
-
-    # Configure the voice session
-    config = VoiceConfig(
-        api_key=api_key,
-        voice="Puck",  # Puck, Charon, Aoede, Fenrir, Kore
-        system_instruction=(
-            "You are a friendly, concise voice assistant. "
-            "Keep responses natural, conversational, and direct."
-        ),
-    )
-
-    # Register tools and memory
-    registry = ToolRegistry()
-    registry.register(BookAppointmentTool())
-    memory = InMemoryMemoryStore()
-
-    agent = VoiceAgent(config=config, tools=registry, memory=memory)
-
-    print("🎙️ Starting Voice Assistant... Speak into your microphone!")
-    try:
-        await agent.run_edge()
-    except KeyboardInterrupt:
-        print("\nStopping...")
-    finally:
-        agent.stop()
-
-
-if __name__ == "__main__":
-    asyncio.run(main())
+# Blocking synchronous runner — press Ctrl+C to stop
+agent.run()
 ```
+
+> Want more examples (RAG, IoT sensors, SQLite memory, WhatsApp notifications, guardrails)? Check out the [`examples/`](examples/) folder!
 
 ---
 

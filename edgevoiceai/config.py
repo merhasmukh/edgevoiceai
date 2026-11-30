@@ -5,6 +5,7 @@ Defines parameters for audio streaming, model setup, VAD, and edge devices.
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from typing import Any
 from edgevoiceai.notifications.whatsapp import WhatsAppConfig
@@ -15,6 +16,7 @@ class VoiceConfig:
     """
     Central configuration object for a VoiceAgent instance.
     Compatible with Raspberry Pi, Linux, macOS, and Windows.
+    If `api_key` is omitted, falls back to the `GEMINI_API_KEY` environment variable.
     """
     api_key: str = ""
     model: str = "gemini-3.1-flash-live-preview"
@@ -58,4 +60,8 @@ class VoiceConfig:
 
     # Optional metadata or custom user parameters
     metadata: dict[str, Any] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if not self.api_key:
+            self.api_key = os.environ.get("GEMINI_API_KEY", "").strip()
 

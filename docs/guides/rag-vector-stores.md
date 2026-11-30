@@ -1,38 +1,112 @@
 # RAG & Vector Database Stores
 
-Retrieval-Augmented Generation (RAG) allows your Voice AI assistant to query authoritative knowledge bases, documentation, policies, and farmer experiences without hallucinating facts.
+Retrieval-Augmented Generation (RAG) lets your Voice AI assistant query authoritative knowledge bases, documentation, and policies without hallucinating facts.
 
 `edgevoiceai` provides a unified RAG abstraction with plug-and-play vector databases and built-in offline fallbacks.
 
 ---
 
-## 1. Core Architecture
+## 1. Architecture
 
 ```mermaid
 flowchart LR
-    UserQuery["User Voice Query\n('How to prune apple trees?')"] --> Embeddings["GeminiEmbeddings\n(768-dim dense vectors)"]
+    UserQuery["User Voice Query\n('How to prune apple trees?')"] --> Embeddings["GeminiEmbeddings\n(dense vectors)"]
     Embeddings --> Retriever["RAGRetriever"]
     Retriever --> PrimaryStore["Primary Vector Store\n(Pinecone / Qdrant)"]
-    PrimaryStore -.->|Offline / No Matches| FallbackStore["Fallback Store\n(InMemory Vector Store + BM25 Keyword)"]
-    Retriever --> KBTool["KnowledgeBaseTool\n(Synthesizes Context + JIT Instruction)"]
+    PrimaryStore -.->|Offline / No Matches| FallbackStore["Fallback Store\n(InMemoryVectorStore + Keyword)"]
+    Retriever --> KBTool["KnowledgeBaseTool\n(Context + JIT Instruction)"]
     KBTool --> GeminiLive["Gemini Live Response\n(1-2 Concise Spoken Sentences)"]
 ```
 
 ---
 
-## 2. Choosing a Vector Store
+## 2. Quickest start: `KnowledgeBaseTool.from_texts()`
 
-`edgevoiceai` provides 3 standard vector store implementations:
+Index plain text documents and get a ready-to-use tool in one `await` call — no manual chunking, embedding, or schema writing:
 
-| Vector Store | Class | Persistence | Ideal For |
-|---|---|---|---|
-| **In-Memory** | `InMemoryVectorStore` | Memory (ephemeral) / Local Dict | Zero-dependency testing, offline edge devices, small knowledge bases (<10k chunks). |
-| **Qdrant** | `QdrantVectorStore` | On-premise Docker / Qdrant Cloud | Private server hosting, high-throughput self-hosted deployments. |
-| **Pinecone** | `PineconeVectorStore` | Managed Cloud Serverless | Fully managed cloud production environments. |
+```python
+from edgevoiceai import KnowledgeBaseTool, VoiceAgent
+
+kb = await KnowledgeBaseTool.from_texts(
+    texts=[
+        "Customers can return unopened products within 30 days for a full refund.",
+        "Live support is available Monday to Friday, 9 AM to 6 PM EST.",
+        "We accept UPI, credit card, debit card, and cash on delivery.",
+    ],
+    titles=["Return Policy", "Support Hours", "Payment Methods"],
+    name="search_company_knowledge",
+    description="Searches company documentation, return policies, and support hours.",
+    # api_key="..."  # or omit — reads GEMINI_API_KEY env var
+)
+
+agent = VoiceAgent(
+    system_instruction="You are a customer support assistant.",
+    tools=[kb],
+)
+agent.run()
+```
+
+> [!TIP]
+> `from_texts()` uses `InMemoryVectorStore` and `GeminiEmbeddings` internally. For large-scale or persistent use, build the retriever manually and use `retriever.as_tool()`.
 
 ---
 
-## 3. Quick Example: In-Memory Semantic Search
+## 3. `retriever.as_tool()` — Wrap any retriever
+
+If you've already built a `RAGRetriever` (e.g. with Qdrant or Pinecone), wrap it in one line:
+
+```python
+from edgevoiceai import GeminiEmbeddings, QdrantVectorStore, RAGRetriever, VoiceAgent
+
+embeddings = GeminiEmbeddings()
+store = QdrantVectorStore(host="localhost", port=6333, collection_name="faq")
+retriever = RAGRetriever(embedding_model=embeddings, vector_store=store)
+
+tool = retriever.as_tool(
+    name="search_faq",
+    description="Searches the company FAQ database.",
+)
+
+agent = VoiceAgent(tools=[tool])
+agent.run()
+```
+
+---
+
+## 4. `retriever.add_texts()` — Index documents
+
+Index plain text into any vector store in one call:
+
+```python
+from edgevoiceai import GeminiEmbeddings, InMemoryVectorStore, RAGRetriever
+
+retriever = RAGRetriever(
+    embedding_model=GeminiEmbeddings(),
+    vector_store=InMemoryVectorStore(),
+)
+
+await retriever.add_texts(
+    texts=[
+        "Tomatoes need 6-8 hours of direct sunlight daily.",
+        "Water deeply 2-3 times per week; avoid wetting leaves.",
+        "Apply neem oil spray to control aphids and whiteflies.",
+    ],
+    titles=["Sunlight", "Watering", "Pest Control"],
+    metadata=[
+        {"crop": "tomato", "category": "growing"},
+        {"crop": "tomato", "category": "irrigation"},
+        {"crop": "tomato", "category": "pests"},
+    ],
+)
+
+tool = retriever.as_tool(name="search_farming_knowledge")
+```
+
+---
+
+## 5. Full manual setup (maximum control)
+
+For fine-grained control over `DocumentChunk` metadata, scores, and upsert:
 
 ```python
 import asyncio
@@ -45,214 +119,124 @@ from edgevoiceai import (
 )
 
 async def setup_rag(api_key: str) -> KnowledgeBaseTool:
-    # 1. Initialize embeddings generator
     embeddings = GeminiEmbeddings(api_key=api_key)
-
-    # 2. Initialize vector store
     store = InMemoryVectorStore()
 
-    # 3. Seed knowledge documents
     docs = [
-        DocumentChunk(
-            id="doc_1",
-            title="Return Policy",
-            text="Customers can return unopened products within 30 days for a full refund.",
-        ),
-        DocumentChunk(
-            id="doc_2",
-            title="Support Hours",
-            text="Live support is available Monday to Friday from 9 AM to 6 PM EST.",
-        ),
+        DocumentChunk(id="p1", title="Return Policy",
+                      text="Unopened products returnable within 30 days."),
+        DocumentChunk(id="p2", title="Support Hours",
+                      text="Live support Mon–Fri, 9 AM–6 PM EST."),
     ]
-
-    # Generate vectors and upsert
-    vectors = await embeddings.embed_texts([d.text for d in docs])
+    vectors = await embeddings.embed_batch([d.text for d in docs])
     await store.upsert(docs, vectors)
 
-    # 4. Wrap with RAGRetriever
     retriever = RAGRetriever(
         embedding_model=embeddings,
         vector_store=store,
         default_limit=2,
     )
 
-    # 5. Create KnowledgeBaseTool
     return KnowledgeBaseTool(
         name="search_company_knowledge",
-        description="Searches company documentation, return policies, and support hours.",
+        description="Searches company documentation.",
         parameters_schema={
             "type": "OBJECT",
-            "properties": {
-                "query": {"type": "STRING", "description": "The search question or topic."}
-            },
+            "properties": {"query": {"type": "STRING", "description": "The search question."}},
             "required": ["query"],
         },
-        retriever_func=retriever.retrieve,
-        prompt_instruction=(
-            "• KNOWLEDGE RETRIEVAL RULE (`search_company_knowledge`):\n"
-            "  1. When the user asks about return policies or hours, call this tool.\n"
-            "  2. Base your response strictly on the retrieved knowledge in 1-2 spoken sentences.\n"
-            "  3. Do not invent company policies."
-        ),
+        retriever_func=retriever,
     )
 ```
 
 ---
 
-## 4. Connecting Qdrant or Pinecone
+## 6. Choosing a vector store
 
-### Qdrant Vector Store
+| Vector Store | Class | Persistence | Ideal For |
+|---|---|---|---|
+| **In-Memory** | `InMemoryVectorStore` | Ephemeral | Testing, offline edge devices, small KBs |
+| **Qdrant** | `QdrantVectorStore` | On-premise / Cloud | Self-hosted, high-throughput |
+| **Pinecone** | `PineconeVectorStore` | Managed Cloud | Fully managed production |
+
 ```python
+# Qdrant
 from edgevoiceai import QdrantVectorStore
+store = QdrantVectorStore(host="localhost", port=6333, collection_name="my_kb")
 
-store = QdrantVectorStore(
-    host="localhost",
-    port=6333,
-    collection_name="company_knowledge",
-)
-```
-
-### Pinecone Vector Store
-```python
+# Pinecone
 from edgevoiceai import PineconeVectorStore
-
-store = PineconeVectorStore(
-    api_key="your-pinecone-api-key",
-    index_name="company-knowledge",
-)
+store = PineconeVectorStore(api_key="pinecone-key", index_name="my-index")
 ```
 
 ---
 
-## 5. Offline Fallback & Keyword Search
+## 7. Offline fallback & keyword search
 
-If your primary cloud vector database (Qdrant/Pinecone) is unreachable or yields no matching results, `RAGRetriever` can automatically query an in-memory fallback store and run keyword matching:
+If the primary cloud store is unreachable or returns no results, `RAGRetriever` falls back to an in-memory store and runs keyword matching:
 
 ```python
 retriever = RAGRetriever(
     embedding_model=embeddings,
     vector_store=cloud_store,
-    fallback_store=in_memory_store,
+    fallback_store=in_memory_store,   # triggered automatically on empty results
 )
 ```
 
 ---
 
-## 6. Integrating RAG with `VoiceAgent`
+## 8. Configurable embedding dimensions
 
-Once your `RAGRetriever` is configured, attach it to a `BaseTool` (or `KnowledgeBaseTool`) and register it with your `VoiceAgent`:
-
-```python
-import os
-from edgevoiceai import (
-    BaseTool,
-    ToolExecutionContext,
-    ToolResult,
-    VoiceAgent,
-    VoiceConfig,
-)
-
-class KnowledgeTool(BaseTool):
-    @property
-    def name(self) -> str:
-        return "search_knowledge"
-
-    @property
-    def description(self) -> str:
-        return "Searches verified knowledge, documents, and policies."
-
-    @property
-    def parameters_schema(self) -> dict:
-        return {
-            "type": "OBJECT",
-            "properties": {
-                "query": {"type": "STRING", "description": "The search query."}
-            },
-            "required": ["query"],
-        }
-
-    @property
-    def prompt_instruction(self) -> str:
-        return (
-            "• KNOWLEDGE USAGE RULE (`search_knowledge`):\n"
-            "  1. Call this tool when asked domain or factual questions.\n"
-            "  2. Base your spoken response strictly on the retrieved context in 1-2 concise sentences."
-        )
-
-    async def execute(self, args: dict, context: ToolExecutionContext) -> ToolResult:
-        query = args.get("query", "")
-        # Execute RAG semantic retrieval
-        docs = await retriever.retrieve(query, limit=2)
-        if not docs:
-            return ToolResult(status="no_results", message="No matching documents found.")
-
-        combined_text = "\n---\n".join([f"[{d.title}]: {d.text}" for d in docs])
-        return ToolResult(
-            status="success",
-            message=combined_text,
-            jit_instruction="Summarize the answer clearly in 1 spoken sentence.",
-        )
-
-# Register with VoiceAgent
-agent = VoiceAgent(config=VoiceConfig(api_key=os.environ["GEMINI_API_KEY"]))
-agent.register_tool(KnowledgeTool())
-```
-
----
-
-## 7. High-Throughput Batch Ingestion
-
-For high-volume document ingestion, `GeminiEmbeddings` provides an asynchronous batching method powered by Google Gemini's `batchEmbedContents` API:
+`GeminiEmbeddings` supports any output dimensionality — the dimension is correctly propagated through `embed_text`, `embed_query`, and `embed_batch`:
 
 ```python
 embeddings = GeminiEmbeddings(
-    api_key="your-gemini-key",
     model="gemini-embedding-001",
-    dimension=768,  # Configurable dense vector dimension
+    dimension=512,   # any supported dimension — not hardcoded to 768
 )
+```
 
-# Batch embed 500 chunks with automatic chunking and 429 rate limit backoff
+---
+
+## 9. High-throughput batch ingestion
+
+For large document sets, `embed_batch` chunks the input automatically and applies exponential backoff on HTTP 429 rate limits:
+
+```python
 chunk_texts = [c.text for c in document_chunks]
 vectors = await embeddings.embed_batch(chunk_texts, batch_size=20)
-
-# Upsert directly into your store
 await store.upsert(document_chunks, vectors)
 ```
 
 ---
 
-## 8. Pluggable Query Normalization Hook
+## 10. Query normalization hook
 
-When working with domain-specific vocabularies, dialects, or multilingual queries (e.g. Hindi/Devanagari, Gujarati, medical codes), pass a `query_normalizer` function into `RAGRetriever`:
+Plug in domain-specific preprocessing (transliteration, synonym expansion, medical codes):
 
 ```python
-def my_query_normalizer(raw_query: str) -> str:
-    # Enrich or transliterate raw input before embedding & keyword searching
-    return transliterate_or_expand_synonyms(raw_query)
+def normalize_query(raw: str) -> str:
+    return transliterate_or_expand_synonyms(raw)
 
 retriever = RAGRetriever(
     embedding_model=embeddings,
     vector_store=store,
-    query_normalizer=my_query_normalizer,
-    default_limit=3,
+    query_normalizer=normalize_query,
 )
 ```
 
 ---
 
-## 9. Store Lifecycle & Delta-Sync Operations
-
-All `BaseVectorStore` adapters expose uniform management APIs for live diagnostics and incremental file synchronization:
+## 11. Store lifecycle & delta-sync
 
 ```python
-# 1. Fetch collection point counts, status, and dimensions
+# Collection stats
 stats = await store.get_stats()
-# => {"status": "online", "points_count": 750, "vectors_count": 750, "vector_size": 768}
+# => {"status": "online", "points_count": 750, "vector_size": 768}
 
-# 2. Delete granular points by ID (when specific chunks are updated)
-deleted_count = await store.delete_points(["chunk_uuid_1", "chunk_uuid_2"])
+# Delete specific chunks
+await store.delete_points(["chunk_uuid_1", "chunk_uuid_2"])
 
-# 3. Purge all vectors by metadata filter (e.g. when a source file is removed from disk)
+# Purge by metadata filter
 await store.delete_by_filter({"source_file": "obsolete_guide.pdf"})
 ```
-

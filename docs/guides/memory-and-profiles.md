@@ -1,24 +1,56 @@
 # Memory & Context Profiles
 
-Full-duplex conversational voice agents often interact with users across multiple turns or multiple days. Remembering user facts (e.g. name, location, preferred language, membership tier) makes the assistant feel intelligent and personal.
+Full-duplex voice agents often interact with users across multiple turns or multiple days. Remembering user facts (name, location, preferences, tier) makes the assistant feel intelligent and personal.
 
 `edgevoiceai` separates memory into:
-1. **Dialogue History**: Raw chronological turns (`ChatMessage` models).
-2. **Entity & Profile State**: Key-value facts extracted during conversations.
-3. **Dynamic Prompt Injection**: Automatically formatting profile context into the system prompt.
+1. **Dialogue History** — raw chronological turns (`ChatMessage` models).
+2. **Entity & Profile State** — key-value facts extracted during conversations.
+3. **Dynamic Prompt Injection** — automatically formatted context into the system prompt every session.
 
 ---
 
-## 1. Memory Store Implementations
+## 1. Memory store implementations
 
-`edgevoiceai` provides two standard implementations:
-
-- **`InMemoryMemoryStore`**: Ephemeral, zero-dependency in-memory dictionary. Ideal for testing and single-session interactions.
-- **`SQLiteMemoryStore`**: Lightweight file-backed SQL database. Persists conversations and user profiles across application restarts with async queries.
+| Class | Persistence | Use case |
+|---|---|---|
+| `InMemoryMemoryStore` | In-process RAM | Testing, single-session demos |
+| `SQLiteMemoryStore` | File-backed SQLite | Production edge devices, persistent multi-session |
 
 ---
 
-## 2. Using `InMemoryMemoryStore`
+## 2. `memory=True` shorthand
+
+The simplest way to enable memory — `VoiceAgent` creates an `InMemoryMemoryStore` automatically:
+
+```python
+from edgevoiceai import VoiceAgent
+
+agent = VoiceAgent(
+    system_instruction="You are a helpful assistant with a good memory.",
+    memory=True,
+)
+agent.run()
+```
+
+---
+
+## 3. Persistent memory with `SQLiteMemoryStore`
+
+```python
+from edgevoiceai import VoiceAgent, SQLiteMemoryStore
+
+agent = VoiceAgent(
+    system_instruction="You are a personal assistant.",
+    memory=SQLiteMemoryStore(db_path="conversations.db"),
+)
+agent.run()
+```
+
+The database automatically initializes `voice_sessions`, `voice_messages`, and `voice_profiles` tables on first use.
+
+---
+
+## 4. Pre-seeding user profiles
 
 ```python
 import asyncio
@@ -35,11 +67,11 @@ async def example():
         "tier": "Premium Gold",
     })
 
-    # Add dialogue turns
+    # Add dialogue turns manually
     await memory.add_message(session_id, role="user", content="Hello!")
-    await memory.add_message(session_id, role="assistant", content="Hello Rohan! How can I help you today?")
+    await memory.add_message(session_id, role="assistant", content="Hello Rohan! How can I help?")
 
-    # Inspect the dynamically generated context prompt
+    # Inspect the generated context prompt
     context_prompt = await memory.build_context_prompt(session_id)
     print(context_prompt)
 
@@ -57,31 +89,46 @@ Output:
 
 ---
 
-## 3. Persistent Memory with `SQLiteMemoryStore`
+## 5. Automatic context injection in `VoiceAgent`
 
-For production edge devices or servers, use `SQLiteMemoryStore`:
+When a memory store is set, `VoiceAgent` automatically:
+1. Records every AI turn via `memory.add_message(session_id, role="assistant", content=...)`.
+2. Calls `memory.build_context_prompt(session_id)` before each Gemini handshake.
+3. Injects the resulting profile block into the effective system instruction.
 
 ```python
-from edgevoiceai import SQLiteMemoryStore
+from edgevoiceai import VoiceAgent, SQLiteMemoryStore
 
-memory = SQLiteMemoryStore(db_path="conversations.db")
+agent = VoiceAgent(
+    system_instruction="You are a personal banking assistant.",
+    memory=SQLiteMemoryStore("banking.db"),
+)
+
+# Inspect effective prompt at any time
+prompt = await agent.build_effective_system_instruction("session_xyz")
+print(prompt)
 ```
-
-The database automatically initializes the required `voice_sessions`, `voice_messages`, and `voice_profiles` tables.
 
 ---
 
-## 4. Automatic Context Injection in `VoiceAgent`
+## 6. Passing a memory store object directly
 
-When you pass a memory store to `VoiceAgent`:
+You can still pass a fully-configured store as before — both APIs are supported:
 
 ```python
+from edgevoiceai import VoiceAgent, VoiceConfig, InMemoryMemoryStore
+
+memory = InMemoryMemoryStore()
+await memory.update_profile("user_1", {"name": "Priya", "language": "Hindi"})
+
 agent = VoiceAgent(
-    config=config,
-    tools=tools,
-    memory=memory,
+    config=VoiceConfig(api_key="..."),
+    memory=memory,                # pass the instance directly
 )
 ```
 
-At the start of every session or turn, `agent.build_effective_system_instruction(session_id)` automatically calls `memory.build_context_prompt(session_id)` and injects the facts directly into Gemini's system instructions.
-
+| `memory=` value | Behaviour |
+|---|---|
+| `True` | Creates `InMemoryMemoryStore()` automatically |
+| `False` or `None` | No memory — stateless sessions |
+| `BaseMemoryStore` instance | Uses your store as-is |

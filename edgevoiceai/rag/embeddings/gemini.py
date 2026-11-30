@@ -97,7 +97,7 @@ class GeminiEmbeddings(BaseEmbeddingModel):
                     raise exc
                 await asyncio.sleep(0.5)
 
-        return [0.0] * 768
+        return [0.0] * self.dimension
 
     async def embed_query(self, query: str) -> list[float]:
         """Generates embedding vector for a search query."""
@@ -128,7 +128,7 @@ class GeminiEmbeddings(BaseEmbeddingModel):
                 {
                     "model": f"models/{self.model}",
                     "content": {"parts": [{"text": t.strip() if t.strip() else " "}]},
-                    "outputDimensionality": 768,
+                    "outputDimensionality": self.dimension,
                 }
                 for t in chunk
             ]
@@ -146,7 +146,7 @@ class GeminiEmbeddings(BaseEmbeddingModel):
                     data = resp.json()
                     embeddings_list = data.get("embeddings", [])
                     for emb in embeddings_list:
-                        all_embeddings.append(emb.get("values", [0.0] * 768))
+                        all_embeddings.append(emb.get("values", [0.0] * self.dimension))
                     batch_success = True
                     break
                 except HTTPStatusError as exc:

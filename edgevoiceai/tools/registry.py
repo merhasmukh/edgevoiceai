@@ -5,8 +5,9 @@ Central ToolRegistry for discovering, registering, and dynamically dispatching t
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Sequence, Union
 from edgevoiceai.tools.base import BaseTool, ToolResult, ToolExecutionContext
+from edgevoiceai.tools.decorator import tool as wrap_tool
 
 _logger = logging.getLogger("edgevoiceai.tools")
 
@@ -14,18 +15,20 @@ _logger = logging.getLogger("edgevoiceai.tools")
 class ToolRegistry:
     """
     Manages a collection of BaseTool instances and handles dispatching tool calls.
+    Accepts BaseTool subclasses, @tool-decorated functions, or plain Python functions.
     """
 
-    def __init__(self, tools: Optional[List[BaseTool]] = None):
+    def __init__(self, tools: Optional[Sequence[Union[BaseTool, Callable[..., Any]]]] = None):
         self._tools: Dict[str, BaseTool] = {}
         if tools:
-            for tool in tools:
-                self.register(tool)
+            for item in tools:
+                self.register(item)
 
-    def register(self, tool: BaseTool) -> None:
-        """Registers a tool instance. Overwrites existing registration if name matches."""
-        self._tools[tool.name] = tool
-        _logger.debug("Registered tool '%s'", tool.name)
+    def register(self, tool: Union[BaseTool, Callable[..., Any]]) -> None:
+        """Registers a tool instance or callable. Overwrites existing registration if name matches."""
+        resolved: BaseTool = tool if isinstance(tool, BaseTool) else wrap_tool(tool)
+        self._tools[resolved.name] = resolved
+        _logger.debug("Registered tool '%s'", resolved.name)
 
     def unregister(self, tool_name: str) -> Optional[BaseTool]:
         """Removes a tool from registry by name."""
