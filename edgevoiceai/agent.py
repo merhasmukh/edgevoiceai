@@ -35,6 +35,7 @@ from edgevoiceai.audio.vad import VADConfig, VoiceActivityDetector, compute_rms
 from edgevoiceai.config import VoiceConfig
 from edgevoiceai.guardrails.farewell import FarewellDetector
 from edgevoiceai.guardrails.topic_guard import TopicGuard
+from edgevoiceai.logging_config import enable_logging
 from edgevoiceai.memory.extractor import EntityExtractor
 from edgevoiceai.memory.stores.base import BaseMemoryStore
 from edgevoiceai.memory.stores.memory import InMemoryMemoryStore
@@ -68,6 +69,8 @@ class VoiceAgent:
         system_instruction: str | None = None,
         greeting_message: str | None = _UNSET,
         whatsapp: WhatsAppConfig | None = None,
+        log_file: str | None = None,
+        log_level: str | None = None,
     ) -> None:
         overrides: dict[str, Any] = {}
         if api_key is not None:
@@ -82,6 +85,10 @@ class VoiceAgent:
             overrides["greeting_message"] = greeting_message
         if whatsapp is not None:
             overrides["whatsapp"] = whatsapp
+        if log_file is not None:
+            overrides["log_file"] = log_file
+        if log_level is not None:
+            overrides["log_level"] = log_level
 
         if config is None:
             self.config = VoiceConfig(**overrides)
@@ -89,6 +96,12 @@ class VoiceAgent:
             self.config = dataclasses.replace(config, **overrides)
         else:
             self.config = config
+
+        if self.config.log_file or self.config.log_level:
+            enable_logging(
+                level=self.config.log_level or ("DEBUG" if self.config.log_file else "INFO"),
+                log_file=self.config.log_file,
+            )
 
         if isinstance(tools, ToolRegistry):
             self.tools = tools
@@ -187,6 +200,12 @@ class VoiceAgent:
         """
         if websockets is None:
             raise RuntimeError("websockets is required. Install with: pip install websockets")
+
+        if not (self.config.api_key or "").strip():
+            raise ValueError(
+                "Gemini API key is required. Pass api_key='...' to VoiceAgent/VoiceConfig, "
+                "export GEMINI_API_KEY, or add GEMINI_API_KEY=... to your .env file."
+            )
 
         # 1. Resolve Audio Hardware Devices
         in_dev = AudioDeviceManager.find_device_index(self.config.input_device, is_input=True)
@@ -309,6 +328,18 @@ class VoiceAgent:
                         # ── Task A: Mic -> Gemini ──────────────────────────────
                         async def mic_to_gemini() -> None:
                             nonlocal ai_is_speaking, interrupted_at, user_has_spoken, user_speaking_logged
+                            was_streaming = False
+
+                            async def _flush_stream_end() -> None:
+                                nonlocal was_streaming
+                                if was_streaming:
+                                    was_streaming = False
+                                    try:
+                                        await gemini_ws.send(GeminiLiveProtocol.encode_audio_stream_end())
+                                        _logger.debug("Sent audioStreamEnd to Gemini Live.")
+                                    except Exception as end_err:
+                                        _logger.debug("Failed sending audioStreamEnd: %s", end_err)
+
                             while not self._shutdown_event.is_set():
                                 pcm = mic_stream.get_chunk(block=False)
                                 if pcm is None:
@@ -316,25 +347,30 @@ class VoiceAgent:
                                     continue
 
                                 if tool_is_executing:
+                                    await _flush_stream_end()
                                     continue
 
                                 rms = compute_rms(pcm)
 
                                 # Check barge-in on media audio file
                                 if media_player.is_playing():
+                                    await _flush_stream_end()
                                     if vad.check_barge_in(pcm, self.config.interrupt_rms_threshold):
                                         _logger.debug("Barge-in detected (RMS %d) — stopping audio file.", int(rms))
                                         media_player.stop()
+                                        vad.reset()
                                         if self.on_interrupted:
                                             self.on_interrupted()
                                     continue
 
                                 # Check barge-in on AI speech
                                 if ai_is_speaking or player.is_playing():
+                                    await _flush_stream_end()
                                     if vad.check_barge_in(pcm, self.config.ai_interrupt_threshold):
                                         _logger.debug("AI interrupted (RMS %d) — clearing speaker.", int(rms))
                                         player.clear()
                                         media_player.stop()
+                                        vad.reset()
                                         ai_is_speaking = False
                                         interrupted_at = time.time()
                                         user_has_spoken = True
@@ -350,14 +386,17 @@ class VoiceAgent:
                                         _logger.debug("Voice detected: RMS %d.", int(rms))
                                         user_speaking_logged = True
                                     user_has_spoken = True
+                                    was_streaming = True
                                     for frame in frames:
                                         try:
                                             payload = GeminiLiveProtocol.encode_audio_chunk(frame)
                                             await gemini_ws.send(payload)
-                                        except Exception:
+                                        except Exception as send_err:
+                                            _logger.debug("Audio chunk send failed: %s", send_err)
                                             break
                                 else:
                                     user_speaking_logged = False
+                                    await _flush_stream_end()
 
                         # ── Task B: Gemini -> Speaker + Tools ──────────────────
                         async def gemini_to_speaker() -> None:
@@ -433,9 +472,11 @@ class VoiceAgent:
                                 if parsed.turn_complete:
                                     ai_is_speaking = False
                                     interrupted_at = 0.0
+                                    vad.reset()
                                     full_text = "".join(ai_text_parts).strip()
                                     ai_text_parts.clear()
                                     session_turn += 1
+                                    _logger.debug("Turn %d complete (text_len=%d).", session_turn, len(full_text))
 
                                     # Notify turn complete immediately
                                     if self.on_turn_complete and full_text:
@@ -465,6 +506,8 @@ class VoiceAgent:
                                         self.stop()
                                         break
 
+                            _logger.debug("Gemini Live receive stream ended.")
+
                         # Run both tasks concurrently
                         t_mic = asyncio.create_task(mic_to_gemini())
                         t_spk = asyncio.create_task(gemini_to_speaker())
@@ -489,6 +532,26 @@ class VoiceAgent:
                 except Exception as exc:
                     if self._shutdown_event.is_set():
                         break
+                    err_text = str(exc)
+                    err_lower = err_text.lower()
+                    # Fail fast on non-recoverable auth/policy/model permission errors (e.g. WebSocket 1008)
+                    if "1008" in err_text and (
+                        "permission denied" in err_lower
+                        or "api key" in err_lower
+                        or "not found" in err_lower
+                        or "not supported" in err_lower
+                    ):
+                        _logger.error(
+                            "Fatal Gemini Live error (%s). Check that GEMINI_API_KEY is valid, "
+                            "Generative Language API / Live API access is enabled on your project, "
+                            "and model '%s' is permitted for your key.",
+                            exc,
+                            self.config.model,
+                        )
+                        raise RuntimeError(
+                            f"Gemini Live rejected connection ({exc}). "
+                            f"Verify GEMINI_API_KEY permissions and model '{self.config.model}'."
+                        ) from exc
                     _logger.warning("Session connection error: %s — reconnecting in %ss.", exc, self.config.reconnect_delay_seconds)
                     is_reconnect = True
                     await asyncio.sleep(self.config.reconnect_delay_seconds)

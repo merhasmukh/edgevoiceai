@@ -7,9 +7,12 @@ Supports instant clear() for barge-in interruptions and graceful channel/rate pa
 from __future__ import annotations
 
 import collections
+import logging
 import threading
 import time
 from typing import Any
+
+_logger = logging.getLogger("edgevoiceai.audio.player")
 
 try:
     # pyright: ignore[reportMissingModuleSource]
@@ -65,7 +68,7 @@ class AudioPlayer:
             )
             self._stream.start_stream()
         except Exception as exc:
-            print(f"⚠️  [AudioPlayer] Failed to open audio output stream ({sample_rate}Hz, dev={device_index}): {exc}")
+            _logger.warning("[AudioPlayer] Failed to open audio output stream (%dHz, dev=%s): %s", sample_rate, device_index, exc)
 
     def _callback(self, in_data: Any, frame_count: int, time_info: Any, status: Any) -> tuple[bytes, int]:
         needed = frame_count * 2 * self.channels  # int16 = 2 bytes per sample

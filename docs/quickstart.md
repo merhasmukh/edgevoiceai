@@ -57,10 +57,14 @@ pip install edgevoiceai
 ## 3. Set your API key
 
 ```bash
+# Option A: export in your terminal
 export GEMINI_API_KEY="your-gemini-api-key-here"
+
+# Option B: put it in a .env file in your project root (auto-loaded)
+echo 'GEMINI_API_KEY="your-gemini-api-key-here"' > .env
 ```
 
-`VoiceConfig` and `VoiceAgent` both read `GEMINI_API_KEY` automatically, so you don't need to pass `api_key=` explicitly.
+`VoiceConfig` and `VoiceAgent` automatically read `GEMINI_API_KEY` (from environment variables or a local `.env` file), or you can pass `api_key="..."` directly.
 
 ---
 
@@ -209,6 +213,9 @@ await agent.run_edge(session_id="user_123")
 # Stop from another thread or callback
 agent.stop()
 ```
+
+> [!TIP]
+> **Full trace logging:** To write detailed debug logs to a rotating `edgevoice_logs.log` file, pass `log_file="edgevoice_logs.log"` to `VoiceAgent(...)`, call `enable_logging(level="DEBUG", log_file="edgevoice_logs.log")`, or set `export EDGEVOICEAI_LOG_FILE="edgevoice_logs.log"`.
 
 ---
 

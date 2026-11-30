@@ -93,6 +93,15 @@ class GeminiLiveProtocol:
         })
 
     @staticmethod
+    def encode_audio_stream_end() -> str:
+        """
+        Signals to Gemini Live that the client's microphone audio stream paused
+        (e.g. noise gate closed), flushing buffered audio so automatic VAD can
+        finalize the user's turn.
+        """
+        return json.dumps({"realtimeInput": {"audioStreamEnd": True}})
+
+    @staticmethod
     def encode_tool_responses(function_responses: list[dict[str, Any]]) -> str:
         """
         Encodes tool execution responses into the expected toolResponse JSON payload.

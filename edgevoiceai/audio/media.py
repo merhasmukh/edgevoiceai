@@ -6,10 +6,13 @@ background thread monitoring, and instant interruption cancellation.
 
 from __future__ import annotations
 
+import logging
 import os
 import threading
 import time
 from typing import Callable
+
+_logger = logging.getLogger("edgevoiceai.audio.media")
 
 # Configure headless SDL before importing pygame
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
@@ -43,7 +46,7 @@ class MediaAudioPlayer:
                     pygame.mixer.init()
                 self._initialized = True
             except Exception as exc:
-                print(f"⚠️  [MediaAudioPlayer] pygame mixer init warning: {exc}")
+                _logger.warning("[MediaAudioPlayer] pygame mixer init warning: %s", exc)
 
     def play(
         self,
@@ -55,7 +58,7 @@ class MediaAudioPlayer:
         Returns True if playback started successfully.
         """
         if not PYGAME_AVAILABLE or pygame is None:
-            print("⚠️  [MediaAudioPlayer] pygame unavailable — skipping audio file playback")
+            _logger.warning("[MediaAudioPlayer] pygame unavailable — skipping audio file playback")
             return False
 
         self._init_pygame()
@@ -68,7 +71,7 @@ class MediaAudioPlayer:
         filepath = clean_path if os.path.isfile(clean_path) else os.path.join(self.media_dir, filename)
 
         if not os.path.isfile(filepath):
-            print(f"⚠️  [MediaAudioPlayer] File not found: {filepath}")
+            _logger.warning("[MediaAudioPlayer] File not found: %s", filepath)
             return False
 
         try:
@@ -76,7 +79,7 @@ class MediaAudioPlayer:
             pygame.mixer.music.load(filepath)
             pygame.mixer.music.play()
             self._playing_event.set()
-            print(f"▶️  [MediaAudioPlayer] Playing audio file: {filename}")
+            _logger.info("[MediaAudioPlayer] Playing audio file: %s", filename)
 
             def _monitor() -> None:
                 while pygame is not None and pygame.mixer.music.get_busy():
@@ -87,12 +90,12 @@ class MediaAudioPlayer:
                         try:
                             on_complete()
                         except Exception as cb_err:
-                            print(f"⚠️  [MediaAudioPlayer] Completion callback error: {cb_err}")
+                            _logger.warning("[MediaAudioPlayer] Completion callback error: %s", cb_err)
 
             threading.Thread(target=_monitor, daemon=True).start()
             return True
         except Exception as exc:
-            print(f"⚠️  [MediaAudioPlayer] Playback error: {exc}")
+            _logger.warning("[MediaAudioPlayer] Playback error: %s", exc)
             self._playing_event.clear()
             return False
 
@@ -108,7 +111,7 @@ class MediaAudioPlayer:
         try:
             if pygame.mixer.get_init() and pygame.mixer.music.get_busy():
                 pygame.mixer.music.stop()
-                print("⏹️  [MediaAudioPlayer] Audio playback stopped.")
+                _logger.debug("[MediaAudioPlayer] Audio playback stopped.")
         except Exception:
             pass
 

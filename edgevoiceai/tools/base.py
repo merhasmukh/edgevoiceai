@@ -4,9 +4,12 @@ Base abstractions for pluggable tools in the Voice AI Framework.
 
 from __future__ import annotations
 
+import logging
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any, Callable, Coroutine, Dict, Optional
+
+_logger = logging.getLogger("edgevoiceai.tools")
 
 
 @dataclass
@@ -58,7 +61,7 @@ class ToolExecutionContext:
             try:
                 await self.client_emitter(event_data)
             except Exception as exc:
-                print(f"⚠️ [ToolExecutionContext] Failed to emit client event: {exc}")
+                _logger.warning("[ToolExecutionContext] Failed to emit client event: %s", exc)
 
 
 class BaseTool(ABC):

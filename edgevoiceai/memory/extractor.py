@@ -7,10 +7,13 @@ from multi-turn conversation dialogues asynchronously in the background.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 from collections.abc import Sequence
 from typing import Any
+
+_logger = logging.getLogger("edgevoiceai.memory")
 
 try:
     import httpx
@@ -128,7 +131,7 @@ Conversation:
             # Filter out null values
             return {k: v for k, v in extracted.items() if v is not None and v != ""}
         except Exception as exc:
-            print(f"⚠️  [EntityExtractor] Extraction error: {exc}")
+            _logger.warning("[EntityExtractor] Extraction error: %s", exc)
             return {}
 
     async def extract_and_update(
@@ -147,7 +150,7 @@ Conversation:
 
         entities = await self.extract(messages)
         if entities:
-            print(f"🧠 [EntityExtractor] Discovered user entities for session {session_id}: {entities}")
+            _logger.debug("[EntityExtractor] Discovered user entities for session %s: %s", session_id, entities)
             await store.update_profile(session_id, entities)
 
         return entities
