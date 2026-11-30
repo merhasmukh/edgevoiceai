@@ -39,6 +39,19 @@ pip install edgevoiceai
     pip install "edgevoiceai[audio]"
     ```
 
+    !!! tip "Windows Python Version Notice"
+        `PyAudio` provides official pre-compiled binary wheels for **Python 3.10, 3.11, and 3.12**.
+
+        If using **Python 3.14+**, pre-built wheels are not yet available on PyPI, and pip will try to compile from source. If you encounter `Microsoft Visual C++ 14.0 or greater is required`:
+        
+        - **Option A (Recommended)**: Create your virtual environment with Python 3.11 or 3.12:
+          ```powershell
+          py -3.11 -m venv venv
+          .\venv\Scripts\Activate.ps1
+          pip install edgevoiceai
+          ```
+        - **Option B**: Install [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) and select *"Desktop development with C++"*.
+
 ---
 
 ## 3. Set your API key
