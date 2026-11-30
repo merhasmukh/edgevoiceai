@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -444,6 +444,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#quick-taste" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⚡ Quick taste
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#architecture" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -478,10 +489,43 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#self-describing-tools-with-prompt-templates" class="md-nav__link">
+  <a href="#simple-tool-definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🧩 Self-Describing Tools with Prompt Templates
+        🧩 Simple Tool Definition
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#plug-and-play-rag" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔍 Plug-and-Play RAG
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#conversation-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 Conversation Memory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#safe-whatsapp-notifications" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📱 Safe WhatsApp Notifications
       
     </span>
   </a>
@@ -500,21 +544,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#plug-and-play-rag-vector-stores" class="md-nav__link">
+  <a href="#structured-logging" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🔍 Plug-and-Play RAG Vector Stores
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#safe-whatsapp-notifications" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        📱 Safe WhatsApp Notifications
+        📋 Structured Logging
       
     </span>
   </a>
@@ -1185,6 +1218,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#quick-taste" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⚡ Quick taste
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#architecture" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1219,10 +1263,43 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#self-describing-tools-with-prompt-templates" class="md-nav__link">
+  <a href="#simple-tool-definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🧩 Self-Describing Tools with Prompt Templates
+        🧩 Simple Tool Definition
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#plug-and-play-rag" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔍 Plug-and-Play RAG
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#conversation-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 Conversation Memory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#safe-whatsapp-notifications" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📱 Safe WhatsApp Notifications
       
     </span>
   </a>
@@ -1241,21 +1318,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#plug-and-play-rag-vector-stores" class="md-nav__link">
+  <a href="#structured-logging" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🔍 Plug-and-Play RAG Vector Stores
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#safe-whatsapp-notifications" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        📱 Safe WhatsApp Notifications
+        📋 Structured Logging
       
     </span>
   </a>
@@ -1306,8 +1372,26 @@
 
 <hr />
 <h2 id="overview">🌟 Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>The <strong>Voice AI Framework</strong> is a developer-first library designed to build low-latency, full-duplex conversational voice assistants from scratch. It bridges physical hardware microphones and speakers with Google Gemini's real-time bidirectional streaming API (<code>bidiGenerateContent</code>), enabling natural spoken conversations with instant turn-taking and barge-in interruptions.</p>
-<p>Unlike traditional voice wrappers that rely on sequential Speech-To-Text (STT) $\rightarrow$ LLM $\rightarrow$ Text-To-Speech (TTS) pipelines, this framework operates over a continuous, bidirectional audio WebSocket connection.</p>
+<p>The <strong>Voice AI Framework</strong> is a developer-first library for building low-latency, full-duplex conversational voice assistants. It bridges physical hardware microphones and speakers with Google Gemini's real-time bidirectional streaming API (<code>bidiGenerateContent</code>), enabling natural spoken conversations with instant turn-taking and barge-in interruptions.</p>
+<p>Unlike traditional voice wrappers that rely on sequential STT → LLM → TTS pipelines, this framework operates over a continuous, bidirectional audio WebSocket connection.</p>
+<hr />
+<h2 id="quick-taste">⚡ Quick taste<a class="headerlink" href="#quick-taste" title="Permanent link">&para;</a></h2>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">edgevoiceai</span><span class="w"> </span><span class="kn">import</span> <span class="n">VoiceAgent</span><span class="p">,</span> <span class="n">tool</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nd">@tool</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_weather</span><span class="p">(</span><span class="n">city</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="sd">"""Gets current weather for a city."""</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="k">return</span> <span class="sa">f</span><span class="s2">"Sunny in </span><span class="si">{</span><span class="n">city</span><span class="si">}</span><span class="s2">, 28°C"</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">agent</span> <span class="o">=</span> <span class="n">VoiceAgent</span><span class="p">(</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">system_instruction</span><span class="o">=</span><span class="s2">"You are a helpful weather assistant."</span><span class="p">,</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">tools</span><span class="o">=</span><span class="p">[</span><span class="n">get_weather</span><span class="p">],</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">memory</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="p">)</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">agent</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>   <span class="c1"># blocking — press Ctrl+C to stop</span>
+</span></code></pre></div>
+<p>No config objects required. No manual schema writing. No <code>asyncio.run()</code> boilerplate.</p>
 <hr />
 <h2 id="architecture">🏗️ Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart LR
@@ -1333,28 +1417,43 @@
 <h3 id="ultra-low-latency-natural-barge-in">⚡ Ultra-Low Latency &amp; Natural Barge-In<a class="headerlink" href="#ultra-low-latency-natural-barge-in" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>Continuous 16kHz Streaming</strong>: Direct native hardware capture eliminates software resampling lag.</li>
-<li><strong>Natural Barge-In</strong>: When you speak while the assistant is speaking, the speaker buffer is cleared instantly (&lt;50ms), allowing natural interruptions.</li>
+<li><strong>Natural Barge-In</strong>: When you speak while the assistant is speaking, the speaker buffer clears instantly (&lt;50ms).</li>
 <li><strong>Acoustic Echo Resistance</strong>: Calibrated energy thresholds and streak detection prevent laptop speakers from interrupting themselves.</li>
 </ul>
-<h3 id="self-describing-tools-with-prompt-templates">🧩 Self-Describing Tools with Prompt Templates<a class="headerlink" href="#self-describing-tools-with-prompt-templates" title="Permanent link">&para;</a></h3>
+<h3 id="simple-tool-definition">🧩 Simple Tool Definition<a class="headerlink" href="#simple-tool-definition" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>Per-Tool Prompt Templates</strong>: Each tool declares its own usage rules, verbal etiquette, and confirmation protocols via <code>prompt_instruction</code>.</li>
-<li><strong>Dynamic Prompt Composition</strong>: When tools are registered into <code>ToolRegistry</code>, their prompt instructions are automatically composed into the effective system prompt sent during the Gemini Live handshake.</li>
+<li><strong><code>@tool</code> decorator</strong>: Convert any Python function into a Gemini-ready tool — name, description, and JSON schema are auto-inferred from type hints and docstrings.</li>
+<li><strong><code>BaseTool</code> subclassing</strong>: Full control over schema, verbal etiquette, and JIT instructions for power users.</li>
+<li><strong><code>agent.tool()</code> instance decorator</strong>: Register tools inline with access to your app's state.</li>
 </ul>
-<h3 id="multi-platform-audio-device-routing">🎙️ Multi-Platform Audio Device Routing<a class="headerlink" href="#multi-platform-audio-device-routing" title="Permanent link">&para;</a></h3>
+<h3 id="plug-and-play-rag">🔍 Plug-and-Play RAG<a class="headerlink" href="#plug-and-play-rag" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>Independent Device Routing</strong>: Automatically detects and routes microphones and speakers across separate USB sound cards, I2S DACs, or built-in laptop hardware.</li>
-<li><strong>Cross-Platform</strong>: First-class support for macOS (CoreAudio), Windows (WASAPI/MME), Linux (ALSA/PulseAudio), and Raspberry Pi (snd-usb-audio).</li>
+<li><strong><code>add_texts()</code></strong>: One-call document indexing on <code>RAGRetriever</code>.</li>
+<li><strong><code>KnowledgeBaseTool.from_texts()</code></strong>: Build a fully-indexed RAG tool from plain text in one <code>await</code> call.</li>
+<li><strong><code>retriever.as_tool()</code></strong>: Wrap any retriever as a <code>KnowledgeBaseTool</code> with zero boilerplate.</li>
+<li><strong>Storage Backends</strong>: <code>InMemoryVectorStore</code>, <code>QdrantVectorStore</code>, <code>PineconeVectorStore</code>.</li>
 </ul>
-<h3 id="plug-and-play-rag-vector-stores">🔍 Plug-and-Play RAG Vector Stores<a class="headerlink" href="#plug-and-play-rag-vector-stores" title="Permanent link">&para;</a></h3>
+<h3 id="conversation-memory">🧠 Conversation Memory<a class="headerlink" href="#conversation-memory" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>Semantic Retrieval</strong>: Built-in <code>RAGRetriever</code> orchestrates dense vector queries with fallback to keyword search.</li>
-<li><strong>Storage Backends</strong>: Works out-of-the-box with <code>InMemoryVectorStore</code>, <code>QdrantVectorStore</code>, and <code>PineconeVectorStore</code>.</li>
+<li><code>memory=True</code> → automatic <code>InMemoryMemoryStore</code>.</li>
+<li><code>memory=SQLiteMemoryStore("path.db")</code> → persistent across restarts.</li>
+<li>Entity extraction, profile injection, and dialogue history built-in.</li>
 </ul>
 <h3 id="safe-whatsapp-notifications">📱 Safe WhatsApp Notifications<a class="headerlink" href="#safe-whatsapp-notifications" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>Two-Turn Gate</strong>: Prevents accidental messages by requiring explicit verbal phone number verification before dispatching.</li>
-<li><strong>Multi-Gateway</strong>: Compatible with official <strong>Meta Cloud API</strong> and custom webhook endpoints.</li>
+<li><strong>Two-Turn Gate</strong>: Requires explicit verbal phone number confirmation before dispatching.</li>
+<li><strong>Multi-Gateway</strong>: Compatible with Meta Cloud API and custom webhook endpoints.</li>
+<li><strong>Format-agnostic phone normalization</strong>: Works with any country prefix, not just India.</li>
+</ul>
+<h3 id="multi-platform-audio-device-routing">🎙️ Multi-Platform Audio Device Routing<a class="headerlink" href="#multi-platform-audio-device-routing" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Automatically detects and routes across USB sound cards, I2S DACs, or built-in laptop hardware.</li>
+<li>Cross-platform: macOS (CoreAudio), Windows (WASAPI/MME), Linux (ALSA/PulseAudio), Raspberry Pi.</li>
+</ul>
+<h3 id="structured-logging">📋 Structured Logging<a class="headerlink" href="#structured-logging" title="Permanent link">&para;</a></h3>
+<ul>
+<li>All runtime events use <code>logging.getLogger("edgevoiceai.*")</code> — integrate with your existing log pipeline.</li>
+<li>Configure verbosity with standard Python <code>logging.basicConfig(level=logging.DEBUG)</code>.</li>
 </ul>
 <hr />
 <h2 id="getting-started">🚀 Getting Started<a class="headerlink" href="#getting-started" title="Permanent link">&para;</a></h2>
@@ -1418,7 +1517,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate"], "search": "assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="https://unpkg.com/mermaid@11/dist/mermaid.min.js"></script>
       

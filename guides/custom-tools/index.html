@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -546,10 +546,60 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-the-basetool-specification" class="md-nav__link">
+  <a href="#1-the-tool-decorator-recommended" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. The BaseTool Specification
+        1. The @tool Decorator (Recommended)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. The @tool Decorator (Recommended)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#schema-auto-inference-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Schema auto-inference rules
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tool-with-options" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        @tool with options
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#calling-decorated-functions-normally" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Calling decorated functions normally
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-agenttool-inline-registration-with-app-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. agent.tool() — Inline Registration with App State
       
     </span>
   </a>
@@ -557,22 +607,33 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-per-tool-prompt-templates-dynamic-composition" class="md-nav__link">
+  <a href="#3-basetool-full-control" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Per-Tool Prompt Templates &amp; Dynamic Composition
+        3. BaseTool — Full Control
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="2. Per-Tool Prompt Templates &amp; Dynamic Composition">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-dynamic-prompt-composition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Dynamic Prompt Composition
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Dynamic Prompt Composition">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#the-problem-with-monolithic-prompts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The Problem with Monolithic Prompts
+        The problem with monolithic prompts
       
     </span>
   </a>
@@ -583,7 +644,7 @@
   <a href="#the-solution-self-describing-tools" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The Solution: Self-Describing Tools
+        The solution: Self-describing tools
       
     </span>
   </a>
@@ -596,10 +657,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-the-strict-2-turn-confirmation-pattern" class="md-nav__link">
+  <a href="#5-the-2-turn-confirmation-pattern" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. The Strict 2-Turn Confirmation Pattern
+        5. The 2-Turn Confirmation Pattern
       
     </span>
   </a>
@@ -607,22 +668,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-understanding-toolresult" class="md-nav__link">
+  <a href="#6-understanding-toolresult" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Understanding ToolResult
+        6. Understanding ToolResult
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="4. Understanding ToolResult">
+    <nav class="md-nav" aria-label="6. Understanding ToolResult">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#just-in-time-jit-instructions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Just-In-Time (JIT) Instructions
+        Just-In-Time (JIT) instructions
       
     </span>
   </a>
@@ -635,10 +696,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-complete-example-weather-environmental-sensor-tool" class="md-nav__link">
+  <a href="#7-toolregistry-mixing-tool-and-basetool" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Complete Example: Weather &amp; Environmental Sensor Tool
+        7. ToolRegistry — Mixing @tool and BaseTool
       
     </span>
   </a>
@@ -1174,10 +1235,60 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-the-basetool-specification" class="md-nav__link">
+  <a href="#1-the-tool-decorator-recommended" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. The BaseTool Specification
+        1. The @tool Decorator (Recommended)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. The @tool Decorator (Recommended)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#schema-auto-inference-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Schema auto-inference rules
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tool-with-options" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        @tool with options
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#calling-decorated-functions-normally" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Calling decorated functions normally
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-agenttool-inline-registration-with-app-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. agent.tool() — Inline Registration with App State
       
     </span>
   </a>
@@ -1185,22 +1296,33 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-per-tool-prompt-templates-dynamic-composition" class="md-nav__link">
+  <a href="#3-basetool-full-control" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Per-Tool Prompt Templates &amp; Dynamic Composition
+        3. BaseTool — Full Control
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="2. Per-Tool Prompt Templates &amp; Dynamic Composition">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-dynamic-prompt-composition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Dynamic Prompt Composition
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Dynamic Prompt Composition">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#the-problem-with-monolithic-prompts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The Problem with Monolithic Prompts
+        The problem with monolithic prompts
       
     </span>
   </a>
@@ -1211,7 +1333,7 @@
   <a href="#the-solution-self-describing-tools" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The Solution: Self-Describing Tools
+        The solution: Self-describing tools
       
     </span>
   </a>
@@ -1224,10 +1346,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-the-strict-2-turn-confirmation-pattern" class="md-nav__link">
+  <a href="#5-the-2-turn-confirmation-pattern" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. The Strict 2-Turn Confirmation Pattern
+        5. The 2-Turn Confirmation Pattern
       
     </span>
   </a>
@@ -1235,22 +1357,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-understanding-toolresult" class="md-nav__link">
+  <a href="#6-understanding-toolresult" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Understanding ToolResult
+        6. Understanding ToolResult
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="4. Understanding ToolResult">
+    <nav class="md-nav" aria-label="6. Understanding ToolResult">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#just-in-time-jit-instructions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Just-In-Time (JIT) Instructions
+        Just-In-Time (JIT) instructions
       
     </span>
   </a>
@@ -1263,10 +1385,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-complete-example-weather-environmental-sensor-tool" class="md-nav__link">
+  <a href="#7-toolregistry-mixing-tool-and-basetool" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Complete Example: Weather &amp; Environmental Sensor Tool
+        7. ToolRegistry — Mixing @tool and BaseTool
       
     </span>
   </a>
@@ -1294,92 +1416,182 @@
 
 
 <h1 id="custom-tools-prompt-templates">Custom Tools &amp; Prompt Templates<a class="headerlink" href="#custom-tools-prompt-templates" title="Permanent link">&para;</a></h1>
-<p>Tools are what give a Voice AI assistant real-world agency—querying databases, scheduling calendar visits, triggering notifications, or checking telemetry sensors.</p>
-<p>In voice applications, <strong>tool execution is fundamentally different from text chatbots</strong>:
-- <strong>Verbal Etiquette</strong>: The AI must not recite raw JSON, database IDs, or technical error messages aloud.
-- <strong>Natural Confirmation</strong>: Destructive or outbound actions (like sending messages or booking slots) require verbal confirmation before execution.
-- <strong>Conversational Brevity</strong>: Responses must be synthesized into 1–2 spoken sentences.</p>
-<p><code>edgevoiceai</code> introduces <strong>Self-Describing Tools with Prompt Templates</strong> to solve these challenges modularly.</p>
+<p>Tools give a Voice AI assistant real-world agency — querying databases, scheduling appointments, triggering notifications, or reading hardware sensors.</p>
+<p><code>edgevoiceai</code> offers <strong>two ways</strong> to define tools, from zero-boilerplate to full control.</p>
 <hr />
-<h2 id="1-the-basetool-specification">1. The <code>BaseTool</code> Specification<a class="headerlink" href="#1-the-basetool-specification" title="Permanent link">&para;</a></h2>
-<p>Every tool in <code>edgevoiceai</code> subclasses <code>BaseTool</code>:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Optional</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">edgevoiceai</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseTool</span><span class="p">,</span> <span class="n">ToolExecutionContext</span><span class="p">,</span> <span class="n">ToolResult</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">class</span><span class="w"> </span><span class="nc">MyCustomTool</span><span class="p">(</span><span class="n">BaseTool</span><span class="p">):</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="nd">@property</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">name</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">        </span><span class="sd">"""Unique identifier used by Gemini Live for function calling."""</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>        <span class="k">return</span> <span class="s2">"my_tool"</span>
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="nd">@property</span>
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">description</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">        </span><span class="sd">"""Detailed description informing Gemini when and why to call this tool."""</span>
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>        <span class="k">return</span> <span class="s2">"Fetches real-time status updates for a user account."</span>
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="nd">@property</span>
-</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">parameters_schema</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">        </span><span class="sd">"""JSON Schema defining the expected arguments."""</span>
-</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>        <span class="k">return</span> <span class="p">{</span>
-</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>            <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"OBJECT"</span><span class="p">,</span>
-</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>            <span class="s2">"properties"</span><span class="p">:</span> <span class="p">{</span>
-</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>                <span class="s2">"account_id"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"STRING"</span><span class="p">,</span> <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"The customer account ID."</span><span class="p">}</span>
-</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>            <span class="p">},</span>
-</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>            <span class="s2">"required"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"account_id"</span><span class="p">],</span>
-</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>        <span class="p">}</span>
-</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
-</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>    <span class="nd">@property</span>
-</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">prompt_instruction</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="w">        </span><span class="sd">"""Usage rules and verbal guidelines injected into the effective system prompt."""</span>
-</span><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>        <span class="k">return</span> <span class="p">(</span>
-</span><span id="__span-0-30"><a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>            <span class="s2">"• ACCOUNT STATUS RULE (`my_tool`):</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="__span-0-31"><a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>            <span class="s2">"  1. Only invoke this tool when the user asks for account status.</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="__span-0-32"><a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>            <span class="s2">"  2. Report the balance in 1 spoken sentence without reading internal ledger codes."</span>
-</span><span id="__span-0-33"><a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>        <span class="p">)</span>
-</span><span id="__span-0-34"><a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>
-</span><span id="__span-0-35"><a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">execute</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">args</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">context</span><span class="p">:</span> <span class="n">ToolExecutionContext</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ToolResult</span><span class="p">:</span>
-</span><span id="__span-0-36"><a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="w">        </span><span class="sd">"""Asynchronous execution logic."""</span>
-</span><span id="__span-0-37"><a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>        <span class="n">account_id</span> <span class="o">=</span> <span class="n">args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"account_id"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
-</span><span id="__span-0-38"><a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>        <span class="c1"># ... fetch data ...</span>
-</span><span id="__span-0-39"><a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>        <span class="k">return</span> <span class="n">ToolResult</span><span class="p">(</span>
-</span><span id="__span-0-40"><a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>            <span class="n">status</span><span class="o">=</span><span class="s2">"success"</span><span class="p">,</span>
-</span><span id="__span-0-41"><a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>            <span class="n">message</span><span class="o">=</span><span class="s2">"Account is active with a balance of $120."</span><span class="p">,</span>
-</span><span id="__span-0-42"><a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>            <span class="n">data</span><span class="o">=</span><span class="p">{</span><span class="s2">"balance"</span><span class="p">:</span> <span class="mf">120.0</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">:</span> <span class="s2">"active"</span><span class="p">},</span>
-</span><span id="__span-0-43"><a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>        <span class="p">)</span>
+<h2 id="1-the-tool-decorator-recommended">1. The <code>@tool</code> Decorator (Recommended)<a class="headerlink" href="#1-the-tool-decorator-recommended" title="Permanent link">&para;</a></h2>
+<p>The fastest way to create a tool. Decorate any sync or async function — the framework auto-infers <code>name</code>, <code>description</code>, and the full Gemini JSON schema from your type hints and docstring:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">edgevoiceai</span><span class="w"> </span><span class="kn">import</span> <span class="n">tool</span><span class="p">,</span> <span class="n">VoiceAgent</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nd">@tool</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">check_order_status</span><span class="p">(</span><span class="n">order_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="sd">"""Looks up the current status of a customer order.</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="sd">    Args:</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="sd">        order_id: The order ID provided at checkout (e.g. 'ORD-12345').</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="sd">    """</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">statuses</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"ORD-001"</span><span class="p">:</span> <span class="s2">"Shipped"</span><span class="p">,</span> <span class="s2">"ORD-002"</span><span class="p">:</span> <span class="s2">"Delivered"</span><span class="p">}</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="k">return</span> <span class="n">statuses</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">order_id</span><span class="o">.</span><span class="n">upper</span><span class="p">(),</span> <span class="s2">"Order not found."</span><span class="p">)</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">agent</span> <span class="o">=</span> <span class="n">VoiceAgent</span><span class="p">(</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">system_instruction</span><span class="o">=</span><span class="s2">"You are a customer support assistant."</span><span class="p">,</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">tools</span><span class="o">=</span><span class="p">[</span><span class="n">check_order_status</span><span class="p">],</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="p">)</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">agent</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+</span></code></pre></div>
+<h3 id="schema-auto-inference-rules">Schema auto-inference rules<a class="headerlink" href="#schema-auto-inference-rules" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Python type</th>
+<th>Gemini schema type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>str</code></td>
+<td><code>STRING</code></td>
+</tr>
+<tr>
+<td><code>int</code></td>
+<td><code>INTEGER</code></td>
+</tr>
+<tr>
+<td><code>float</code></td>
+<td><code>NUMBER</code></td>
+</tr>
+<tr>
+<td><code>bool</code></td>
+<td><code>BOOLEAN</code></td>
+</tr>
+<tr>
+<td><code>list[T]</code></td>
+<td><code>ARRAY</code> with item schema</td>
+</tr>
+<tr>
+<td><code>dict</code></td>
+<td><code>OBJECT</code></td>
+</tr>
+<tr>
+<td><code>Optional[T]</code></td>
+<td>type of <code>T</code>, not in <code>required</code></td>
+</tr>
+<tr>
+<td><code>Literal["a","b"]</code></td>
+<td><code>STRING</code> with <code>enum</code></td>
+</tr>
+<tr>
+<td><code>Annotated[str, "desc"]</code></td>
+<td><code>STRING</code> with <code>description</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="tool-with-options"><code>@tool</code> with options<a class="headerlink" href="#tool-with-options" title="Permanent link">&para;</a></h3>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nd">@tool</span><span class="p">(</span><span class="n">prompt_instruction</span><span class="o">=</span><span class="s2">"Always confirm the date before booking."</span><span class="p">)</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">book_slot</span><span class="p">(</span><span class="n">date</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="sd">"""Books a time slot on a given date."""</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="k">return</span> <span class="sa">f</span><span class="s2">"Booked </span><span class="si">{</span><span class="n">date</span><span class="si">}</span><span class="s2"> at </span><span class="si">{</span><span class="n">time</span><span class="si">}</span><span class="s2">."</span>
+</span></code></pre></div>
+<h3 id="calling-decorated-functions-normally">Calling decorated functions normally<a class="headerlink" href="#calling-decorated-functions-normally" title="Permanent link">&para;</a></h3>
+<p><code>FunctionTool.__call__</code> delegates to the original function, so tests work without mocking:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">result</span> <span class="o">=</span> <span class="n">check_order_status</span><span class="p">(</span><span class="s2">"ORD-001"</span><span class="p">)</span>  <span class="c1"># Returns "Shipped" directly</span>
 </span></code></pre></div>
 <hr />
-<h2 id="2-per-tool-prompt-templates-dynamic-composition">2. Per-Tool Prompt Templates &amp; Dynamic Composition<a class="headerlink" href="#2-per-tool-prompt-templates-dynamic-composition" title="Permanent link">&para;</a></h2>
-<h3 id="the-problem-with-monolithic-prompts">The Problem with Monolithic Prompts<a class="headerlink" href="#the-problem-with-monolithic-prompts" title="Permanent link">&para;</a></h3>
-<p>In traditional voice agents, developers write massive, 200-line system prompts containing usage rules for every single tool. When you add, remove, or modify a tool, you have to carefully edit the monolithic prompt, leading to prompt drift and hallucinations.</p>
-<h3 id="the-solution-self-describing-tools">The Solution: Self-Describing Tools<a class="headerlink" href="#the-solution-self-describing-tools" title="Permanent link">&para;</a></h3>
-<p>In <code>edgevoiceai</code>, every tool defines its own <code>@property prompt_instruction</code>.</p>
-<p>When tools are registered in the <code>ToolRegistry</code>:
-<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">tools</span> <span class="o">=</span> <span class="n">ToolRegistry</span><span class="p">()</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">tools</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">AppointmentTool</span><span class="p">())</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">tools</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">WhatsAppNotificationTool</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">whatsapp_config</span><span class="p">))</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">tools</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">KnowledgeBaseTool</span><span class="p">(</span><span class="o">...</span><span class="p">))</span>
-</span></code></pre></div></p>
-<p>The framework automatically compiles all active instructions into a clean prompt section:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>[ACTIVE TOOLS &amp; USAGE RULES]
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>• APPOINTMENT BOOKING PROTOCOL (`book_appointment`):
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  1. Only invoke this tool when the user explicitly requests to book a visit.
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  2. Verbally ask for their preferred day and service type before booking.
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  3. Confirm the appointment in 1 concise spoken sentence.
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>• NOTIFICATION &amp; MESSAGING PROTOCOL (`send_whatsapp_message`):
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>  1. When the user asks to send an answer or provides their phone number, DO NOT call `send_whatsapp_message` in that turn.
-</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>  2. First say verbally: 'Your phone number is [phone_number], correct?' and stop speaking.
-</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>  3. Only in the subsequent turn, after the user confirms (e.g. 'yes/correct'), call `send_whatsapp_message`.
-</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>  4. Never invent or use dummy phone numbers like '0000000000'.
+<h2 id="2-agenttool-inline-registration-with-app-state">2. <code>agent.tool()</code> — Inline Registration with App State<a class="headerlink" href="#2-agenttool-inline-registration-with-app-state" title="Permanent link">&para;</a></h2>
+<p>Register tools directly on the agent instance. Useful when tools need access to your application's state or closures:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">edgevoiceai</span><span class="w"> </span><span class="kn">import</span> <span class="n">VoiceAgent</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">cart</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">agent</span> <span class="o">=</span> <span class="n">VoiceAgent</span><span class="p">(</span><span class="n">system_instruction</span><span class="o">=</span><span class="s2">"You are a shopping assistant."</span><span class="p">)</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nd">@agent</span><span class="o">.</span><span class="n">tool</span><span class="p">()</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="k">def</span><span class="w"> </span><span class="nf">add_to_cart</span><span class="p">(</span><span class="n">item</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">quantity</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">    </span><span class="sd">"""Adds an item to the shopping cart."""</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">quantity</span><span class="p">):</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>        <span class="n">cart</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>    <span class="k">return</span> <span class="sa">f</span><span class="s2">"Added </span><span class="si">{</span><span class="n">quantity</span><span class="si">}</span><span class="s2">× </span><span class="si">{</span><span class="n">item</span><span class="si">}</span><span class="s2">. Cart has </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">cart</span><span class="p">)</span><span class="si">}</span><span class="s2"> items."</span>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="nd">@agent</span><span class="o">.</span><span class="n">tool</span><span class="p">()</span>
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="k">def</span><span class="w"> </span><span class="nf">view_cart</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">    </span><span class="sd">"""Shows all items currently in the cart."""</span>
+</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>    <span class="k">return</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">cart</span><span class="p">)</span> <span class="k">if</span> <span class="n">cart</span> <span class="k">else</span> <span class="s2">"Cart is empty."</span>
+</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>
+</span><span id="__span-3-18"><a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="n">agent</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
 </span></code></pre></div>
-<p>When <code>VoiceAgent.build_effective_system_instruction()</code> runs, it combines:
-1. <strong>Base Persona Prompt</strong> (identity &amp; voice tone)
-2. <strong>User Memory / Profile Context</strong> (known user facts)
-3. <strong>Active Tool Rules</strong> (aggregated dynamically via <code>tools.build_tools_instruction()</code>)</p>
 <hr />
-<h2 id="3-the-strict-2-turn-confirmation-pattern">3. The Strict 2-Turn Confirmation Pattern<a class="headerlink" href="#3-the-strict-2-turn-confirmation-pattern" title="Permanent link">&para;</a></h2>
-<p>Outbound notifications (SMS, WhatsApp, emails) or financial actions should never be triggered on the first turn. If a user says <em>"Send that to my WhatsApp at 9876543210"</em>, the model might mishear a digit or dispatch prematurely.</p>
-<p><code>edgevoiceai</code> includes a built-in <code>TwoTurnConfirmationNotificationTool</code> that enforces a verbal confirmation gate:</p>
+<h2 id="3-basetool-full-control">3. <code>BaseTool</code> — Full Control<a class="headerlink" href="#3-basetool-full-control" title="Permanent link">&para;</a></h2>
+<p>Subclass <code>BaseTool</code> when you need an explicit schema, custom <code>prompt_instruction</code>, or complex execution logic:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Optional</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">edgevoiceai</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseTool</span><span class="p">,</span> <span class="n">ToolExecutionContext</span><span class="p">,</span> <span class="n">ToolResult</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="k">class</span><span class="w"> </span><span class="nc">WarehouseSensorTool</span><span class="p">(</span><span class="n">BaseTool</span><span class="p">):</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span><span class="sd">"""Monitors live warehouse temperature and humidity."""</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="nd">@property</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">name</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>        <span class="k">return</span> <span class="s2">"read_warehouse_sensors"</span>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>    <span class="nd">@property</span>
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">description</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>        <span class="k">return</span> <span class="s2">"Reads current temperature and humidity from warehouse sensors."</span>
+</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>
+</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>    <span class="nd">@property</span>
+</span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">parameters_schema</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+</span><span id="__span-4-17"><a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>        <span class="k">return</span> <span class="p">{</span>
+</span><span id="__span-4-18"><a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>            <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"OBJECT"</span><span class="p">,</span>
+</span><span id="__span-4-19"><a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>            <span class="s2">"properties"</span><span class="p">:</span> <span class="p">{</span>
+</span><span id="__span-4-20"><a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>                <span class="s2">"zone"</span><span class="p">:</span> <span class="p">{</span>
+</span><span id="__span-4-21"><a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>                    <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"STRING"</span><span class="p">,</span>
+</span><span id="__span-4-22"><a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>                    <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Warehouse zone (e.g. 'cold_storage', 'loading_dock')."</span><span class="p">,</span>
+</span><span id="__span-4-23"><a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>                <span class="p">}</span>
+</span><span id="__span-4-24"><a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>            <span class="p">},</span>
+</span><span id="__span-4-25"><a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>            <span class="s2">"required"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"zone"</span><span class="p">],</span>
+</span><span id="__span-4-26"><a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a>        <span class="p">}</span>
+</span><span id="__span-4-27"><a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a>
+</span><span id="__span-4-28"><a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a>    <span class="nd">@property</span>
+</span><span id="__span-4-29"><a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">prompt_instruction</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+</span><span id="__span-4-30"><a id="__codelineno-4-30" name="__codelineno-4-30" href="#__codelineno-4-30"></a>        <span class="k">return</span> <span class="p">(</span>
+</span><span id="__span-4-31"><a id="__codelineno-4-31" name="__codelineno-4-31" href="#__codelineno-4-31"></a>            <span class="s2">"• WAREHOUSE SENSOR RULE (`read_warehouse_sensors`):</span><span class="se">\n</span><span class="s2">"</span>
+</span><span id="__span-4-32"><a id="__codelineno-4-32" name="__codelineno-4-32" href="#__codelineno-4-32"></a>            <span class="s2">"  1. Call when asked about temperature or warehouse conditions.</span><span class="se">\n</span><span class="s2">"</span>
+</span><span id="__span-4-33"><a id="__codelineno-4-33" name="__codelineno-4-33" href="#__codelineno-4-33"></a>            <span class="s2">"  2. Report both readings in a conversational tone.</span><span class="se">\n</span><span class="s2">"</span>
+</span><span id="__span-4-34"><a id="__codelineno-4-34" name="__codelineno-4-34" href="#__codelineno-4-34"></a>            <span class="s2">"  3. Do not invent readings."</span>
+</span><span id="__span-4-35"><a id="__codelineno-4-35" name="__codelineno-4-35" href="#__codelineno-4-35"></a>        <span class="p">)</span>
+</span><span id="__span-4-36"><a id="__codelineno-4-36" name="__codelineno-4-36" href="#__codelineno-4-36"></a>
+</span><span id="__span-4-37"><a id="__codelineno-4-37" name="__codelineno-4-37" href="#__codelineno-4-37"></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">execute</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">args</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">context</span><span class="p">:</span> <span class="n">ToolExecutionContext</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ToolResult</span><span class="p">:</span>
+</span><span id="__span-4-38"><a id="__codelineno-4-38" name="__codelineno-4-38" href="#__codelineno-4-38"></a>        <span class="n">zone</span> <span class="o">=</span> <span class="n">args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"zone"</span><span class="p">,</span> <span class="s2">"main_floor"</span><span class="p">)</span>
+</span><span id="__span-4-39"><a id="__codelineno-4-39" name="__codelineno-4-39" href="#__codelineno-4-39"></a>        <span class="n">temp_c</span> <span class="o">=</span> <span class="mf">4.2</span> <span class="k">if</span> <span class="n">zone</span> <span class="o">==</span> <span class="s2">"cold_storage"</span> <span class="k">else</span> <span class="mf">22.5</span>
+</span><span id="__span-4-40"><a id="__codelineno-4-40" name="__codelineno-4-40" href="#__codelineno-4-40"></a>        <span class="n">humidity</span> <span class="o">=</span> <span class="mf">85.0</span> <span class="k">if</span> <span class="n">zone</span> <span class="o">==</span> <span class="s2">"cold_storage"</span> <span class="k">else</span> <span class="mf">45.0</span>
+</span><span id="__span-4-41"><a id="__codelineno-4-41" name="__codelineno-4-41" href="#__codelineno-4-41"></a>
+</span><span id="__span-4-42"><a id="__codelineno-4-42" name="__codelineno-4-42" href="#__codelineno-4-42"></a>        <span class="k">return</span> <span class="n">ToolResult</span><span class="p">(</span>
+</span><span id="__span-4-43"><a id="__codelineno-4-43" name="__codelineno-4-43" href="#__codelineno-4-43"></a>            <span class="n">status</span><span class="o">=</span><span class="s2">"success"</span><span class="p">,</span>
+</span><span id="__span-4-44"><a id="__codelineno-4-44" name="__codelineno-4-44" href="#__codelineno-4-44"></a>            <span class="n">message</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Zone '</span><span class="si">{</span><span class="n">zone</span><span class="si">}</span><span class="s2">': </span><span class="si">{</span><span class="n">temp_c</span><span class="si">}</span><span class="s2">°C, </span><span class="si">{</span><span class="n">humidity</span><span class="si">}</span><span class="s2">% humidity."</span><span class="p">,</span>
+</span><span id="__span-4-45"><a id="__codelineno-4-45" name="__codelineno-4-45" href="#__codelineno-4-45"></a>            <span class="n">data</span><span class="o">=</span><span class="p">{</span><span class="s2">"zone"</span><span class="p">:</span> <span class="n">zone</span><span class="p">,</span> <span class="s2">"temp_c"</span><span class="p">:</span> <span class="n">temp_c</span><span class="p">,</span> <span class="s2">"humidity"</span><span class="p">:</span> <span class="n">humidity</span><span class="p">},</span>
+</span><span id="__span-4-46"><a id="__codelineno-4-46" name="__codelineno-4-46" href="#__codelineno-4-46"></a>            <span class="n">jit_instruction</span><span class="o">=</span><span class="p">(</span>
+</span><span id="__span-4-47"><a id="__codelineno-4-47" name="__codelineno-4-47" href="#__codelineno-4-47"></a>                <span class="sa">f</span><span class="s2">"State the </span><span class="si">{</span><span class="n">zone</span><span class="si">}</span><span class="s2"> conditions clearly in 1 spoken sentence. "</span>
+</span><span id="__span-4-48"><a id="__codelineno-4-48" name="__codelineno-4-48" href="#__codelineno-4-48"></a>                <span class="s2">"Flag if temperature is outside the safe range."</span>
+</span><span id="__span-4-49"><a id="__codelineno-4-49" name="__codelineno-4-49" href="#__codelineno-4-49"></a>            <span class="p">),</span>
+</span><span id="__span-4-50"><a id="__codelineno-4-50" name="__codelineno-4-50" href="#__codelineno-4-50"></a>        <span class="p">)</span>
+</span></code></pre></div>
+<hr />
+<h2 id="4-dynamic-prompt-composition">4. Dynamic Prompt Composition<a class="headerlink" href="#4-dynamic-prompt-composition" title="Permanent link">&para;</a></h2>
+<h3 id="the-problem-with-monolithic-prompts">The problem with monolithic prompts<a class="headerlink" href="#the-problem-with-monolithic-prompts" title="Permanent link">&para;</a></h3>
+<p>Traditional voice agents hardcode tool usage rules into one giant system prompt. When tools change, the prompt drifts.</p>
+<h3 id="the-solution-self-describing-tools">The solution: Self-describing tools<a class="headerlink" href="#the-solution-self-describing-tools" title="Permanent link">&para;</a></h3>
+<p>Each tool declares its own <code>prompt_instruction</code>. When registered, <code>ToolRegistry.build_tools_instruction()</code> aggregates them:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>[ACTIVE TOOLS &amp; USAGE RULES]
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>• APPOINTMENT BOOKING PROTOCOL (`book_appointment`):
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  1. Only invoke when the user explicitly requests to book.
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  2. Ask for day and service before booking.
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  3. Confirm in 1 concise spoken sentence.
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>• KNOWLEDGE RETRIEVAL RULE (`search_knowledge`):
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>  1. Call when asked factual or domain questions.
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>  2. Base your response strictly on retrieved knowledge in 1-2 sentences.
+</span></code></pre></div>
+<p><code>VoiceAgent</code> automatically injects this alongside the base persona prompt during the Gemini Live handshake.</p>
+<hr />
+<h2 id="5-the-2-turn-confirmation-pattern">5. The 2-Turn Confirmation Pattern<a class="headerlink" href="#5-the-2-turn-confirmation-pattern" title="Permanent link">&para;</a></h2>
+<p>Outbound actions (sending messages, booking, payments) should never trigger on the first turn.</p>
 <pre class="mermaid"><code>sequenceDiagram
     autonumber
     actor User as User (Voice)
@@ -1387,114 +1599,75 @@
     participant Tool as TwoTurnConfirmationTool
 
     User-&gt;&gt;Agent: "Send the summary to 9876543210 on WhatsApp"
-    Note over Agent: Turn 1: Gate Closed
-    Agent-&gt;&gt;User: "Your phone number is 9876543210, right?"
-    User-&gt;&gt;Agent: "Yes, that's correct."
-    Note over Agent: Turn 2: Gate Verified
+    Note over Agent: Turn 1 — Gate Closed
+    Agent-&gt;&gt;User: "Your phone number is 9876543210, correct?"
+    User-&gt;&gt;Agent: "Yes, that's right."
+    Note over Agent: Turn 2 — Gate Verified
     Agent-&gt;&gt;Tool: execute(phone="9876543210", message="...")
     Tool--&gt;&gt;Agent: ToolResult(status="sent")
-    Agent-&gt;&gt;User: "I have dispatched the details to your WhatsApp!"</code></pre>
-<p>To create your own 2-turn confirmation tool, inherit from <code>TwoTurnConfirmationNotificationTool</code>:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">edgevoiceai</span><span class="w"> </span><span class="kn">import</span> <span class="n">TwoTurnConfirmationNotificationTool</span><span class="p">,</span> <span class="n">ToolExecutionContext</span><span class="p">,</span> <span class="n">ToolResult</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">class</span><span class="w"> </span><span class="nc">SecureOrderCancellationTool</span><span class="p">(</span><span class="n">TwoTurnConfirmationNotificationTool</span><span class="p">):</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="nd">@property</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">name</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>        <span class="k">return</span> <span class="s2">"cancel_customer_order"</span>
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="nd">@property</span>
-</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">description</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>        <span class="k">return</span> <span class="s2">"Cancels a customer order after explicit verbal 2-turn confirmation."</span>
-</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_send_notification</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">target</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">content</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>        <span class="c1"># target is the verified Order ID</span>
-</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>        <span class="k">await</span> <span class="n">order_db</span><span class="o">.</span><span class="n">cancel_order</span><span class="p">(</span><span class="n">order_id</span><span class="o">=</span><span class="n">target</span><span class="p">,</span> <span class="n">reason</span><span class="o">=</span><span class="n">content</span><span class="p">)</span>
+    Agent-&gt;&gt;User: "Sent to your WhatsApp!"</code></pre>
+<p>Build your own with <code>TwoTurnConfirmationNotificationTool</code>:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">edgevoiceai</span><span class="w"> </span><span class="kn">import</span> <span class="n">TwoTurnConfirmationNotificationTool</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">send_sms</span><span class="p">(</span><span class="n">target</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">content</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    <span class="k">await</span> <span class="n">sms_api</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">to</span><span class="o">=</span><span class="n">target</span><span class="p">,</span> <span class="n">body</span><span class="o">=</span><span class="n">content</span><span class="p">)</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    <span class="k">return</span> <span class="p">{</span><span class="s2">"status"</span><span class="p">:</span> <span class="s2">"sent"</span><span class="p">}</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="n">sms_tool</span> <span class="o">=</span> <span class="n">TwoTurnConfirmationNotificationTool</span><span class="p">(</span>
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"send_sms"</span><span class="p">,</span>
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>    <span class="n">description</span><span class="o">=</span><span class="s2">"Sends an SMS after explicit 2-turn confirmation."</span><span class="p">,</span>
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>    <span class="n">parameters_schema</span><span class="o">=</span><span class="p">{</span>
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>        <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"OBJECT"</span><span class="p">,</span>
+</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>        <span class="s2">"properties"</span><span class="p">:</span> <span class="p">{</span>
+</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>            <span class="s2">"phone_number"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"STRING"</span><span class="p">,</span> <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Recipient phone number."</span><span class="p">},</span>
+</span><span id="__span-6-14"><a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>            <span class="s2">"message_text"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"STRING"</span><span class="p">,</span> <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"SMS body text."</span><span class="p">},</span>
+</span><span id="__span-6-15"><a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>        <span class="p">},</span>
+</span><span id="__span-6-16"><a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>        <span class="s2">"required"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"phone_number"</span><span class="p">,</span> <span class="s2">"message_text"</span><span class="p">],</span>
+</span><span id="__span-6-17"><a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>    <span class="p">},</span>
+</span><span id="__span-6-18"><a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>    <span class="n">sender_func</span><span class="o">=</span><span class="n">send_sms</span><span class="p">,</span>
+</span><span id="__span-6-19"><a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>    <span class="n">phone_param</span><span class="o">=</span><span class="s2">"phone_number"</span><span class="p">,</span>
+</span><span id="__span-6-20"><a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>    <span class="n">text_param</span><span class="o">=</span><span class="s2">"message_text"</span><span class="p">,</span>
+</span><span id="__span-6-21"><a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="p">)</span>
 </span></code></pre></div>
 <hr />
-<h2 id="4-understanding-toolresult">4. Understanding <code>ToolResult</code><a class="headerlink" href="#4-understanding-toolresult" title="Permanent link">&para;</a></h2>
-<p>The return value of <code>execute()</code> is a <code>ToolResult</code> dataclass:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nd">@dataclass</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="k">class</span><span class="w"> </span><span class="nc">ToolResult</span><span class="p">:</span>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="n">status</span><span class="p">:</span> <span class="nb">str</span>                         <span class="c1"># "success", "error", "pending_confirmation", etc.</span>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="n">message</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>       <span class="c1"># Concise text feedback for Gemini's next turn</span>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="n">data</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># Structured data payload</span>
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="n">jit_instruction</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span> <span class="c1"># Just-In-Time instruction for the model</span>
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="n">client_event</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span> <span class="c1"># Optional event pushed to UI clients</span>
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="n">queued_audio_url</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span> <span class="c1"># Audio file to play immediately after AI speech</span>
+<h2 id="6-understanding-toolresult">6. Understanding <code>ToolResult</code><a class="headerlink" href="#6-understanding-toolresult" title="Permanent link">&para;</a></h2>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nd">@dataclass</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="k">class</span><span class="w"> </span><span class="nc">ToolResult</span><span class="p">:</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    <span class="n">status</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"success"</span>              <span class="c1"># "success", "error", "confirmation_required", etc.</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    <span class="n">message</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>        <span class="c1"># Text feedback for Gemini's next turn</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    <span class="n">data</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="o">...</span>           <span class="c1"># Structured data payload</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    <span class="n">jit_instruction</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># Dynamic guidance injected only for this turn</span>
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>    <span class="n">client_event</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># Event pushed to UI clients</span>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    <span class="n">queued_audio_url</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># Audio file to play after AI speech</span>
 </span></code></pre></div>
-<h3 id="just-in-time-jit-instructions">Just-In-Time (JIT) Instructions<a class="headerlink" href="#just-in-time-jit-instructions" title="Permanent link">&para;</a></h3>
-<p>A JIT instruction gives dynamic, context-specific guidance to Gemini for that specific turn only:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">return</span> <span class="n">ToolResult</span><span class="p">(</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="n">status</span><span class="o">=</span><span class="s2">"success"</span><span class="p">,</span>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="n">message</span><span class="o">=</span><span class="s2">"Sensor temperature is 42 degrees Celsius."</span><span class="p">,</span>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="n">jit_instruction</span><span class="o">=</span><span class="p">(</span>
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>        <span class="s2">"Warn the user immediately that the machine temperature is critical. "</span>
-</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>        <span class="s2">"Recommend shutting down the motor in 1 spoken sentence."</span>
-</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    <span class="p">)</span>
-</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="p">)</span>
+<h3 id="just-in-time-jit-instructions">Just-In-Time (JIT) instructions<a class="headerlink" href="#just-in-time-jit-instructions" title="Permanent link">&para;</a></h3>
+<p>A JIT instruction gives dynamic, context-specific guidance to Gemini for <strong>that turn only</strong> — without cluttering the global system prompt:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">return</span> <span class="n">ToolResult</span><span class="p">(</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>    <span class="n">status</span><span class="o">=</span><span class="s2">"success"</span><span class="p">,</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    <span class="n">message</span><span class="o">=</span><span class="s2">"Motor temperature is 42°C."</span><span class="p">,</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>    <span class="n">jit_instruction</span><span class="o">=</span><span class="p">(</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>        <span class="s2">"Warn the user that the motor temperature is critical. "</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>        <span class="s2">"Recommend shutting it down in 1 spoken sentence."</span>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>    <span class="p">),</span>
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="p">)</span>
 </span></code></pre></div>
-<p>Gemini receives this instruction in the <code>functionResponse</code> payload and immediately acts on it without cluttering the global system prompt.</p>
 <hr />
-<h2 id="5-complete-example-weather-environmental-sensor-tool">5. Complete Example: Weather &amp; Environmental Sensor Tool<a class="headerlink" href="#5-complete-example-weather-environmental-sensor-tool" title="Permanent link">&para;</a></h2>
-<p>Here is a complete, copy-pasteable example of a custom hardware telemetry tool:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Dict</span>
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">edgevoiceai</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseTool</span><span class="p">,</span> <span class="n">ToolExecutionContext</span><span class="p">,</span> <span class="n">ToolResult</span><span class="p">,</span> <span class="n">ToolRegistry</span>
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="k">class</span><span class="w"> </span><span class="nc">WarehouseSensorTool</span><span class="p">(</span><span class="n">BaseTool</span><span class="p">):</span>
-</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">    </span><span class="sd">"""Monitors live warehouse humidity and temperature sensors."""</span>
-</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>    <span class="nd">@property</span>
-</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">name</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>        <span class="k">return</span> <span class="s2">"read_warehouse_sensors"</span>
-</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
-</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>    <span class="nd">@property</span>
-</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">description</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="__span-6-14"><a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>        <span class="k">return</span> <span class="s2">"Reads current temperature and humidity telemetry from warehouse sensors."</span>
-</span><span id="__span-6-15"><a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>
-</span><span id="__span-6-16"><a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>    <span class="nd">@property</span>
-</span><span id="__span-6-17"><a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">parameters_schema</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-</span><span id="__span-6-18"><a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>        <span class="k">return</span> <span class="p">{</span>
-</span><span id="__span-6-19"><a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>            <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"OBJECT"</span><span class="p">,</span>
-</span><span id="__span-6-20"><a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>            <span class="s2">"properties"</span><span class="p">:</span> <span class="p">{</span>
-</span><span id="__span-6-21"><a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>                <span class="s2">"zone"</span><span class="p">:</span> <span class="p">{</span>
-</span><span id="__span-6-22"><a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>                    <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"STRING"</span><span class="p">,</span>
-</span><span id="__span-6-23"><a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>                    <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Warehouse zone name (e.g. 'cold_storage', 'loading_dock')."</span><span class="p">,</span>
-</span><span id="__span-6-24"><a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a>                <span class="p">}</span>
-</span><span id="__span-6-25"><a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a>            <span class="p">},</span>
-</span><span id="__span-6-26"><a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a>            <span class="s2">"required"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"zone"</span><span class="p">],</span>
-</span><span id="__span-6-27"><a id="__codelineno-6-27" name="__codelineno-6-27" href="#__codelineno-6-27"></a>        <span class="p">}</span>
-</span><span id="__span-6-28"><a id="__codelineno-6-28" name="__codelineno-6-28" href="#__codelineno-6-28"></a>
-</span><span id="__span-6-29"><a id="__codelineno-6-29" name="__codelineno-6-29" href="#__codelineno-6-29"></a>    <span class="nd">@property</span>
-</span><span id="__span-6-30"><a id="__codelineno-6-30" name="__codelineno-6-30" href="#__codelineno-6-30"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">prompt_instruction</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="__span-6-31"><a id="__codelineno-6-31" name="__codelineno-6-31" href="#__codelineno-6-31"></a>        <span class="k">return</span> <span class="p">(</span>
-</span><span id="__span-6-32"><a id="__codelineno-6-32" name="__codelineno-6-32" href="#__codelineno-6-32"></a>            <span class="s2">"• WAREHOUSE SENSOR RULE (`read_warehouse_sensors`):</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="__span-6-33"><a id="__codelineno-6-33" name="__codelineno-6-33" href="#__codelineno-6-33"></a>            <span class="s2">"  1. When the user asks about temperature or warehouse conditions, call this tool.</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="__span-6-34"><a id="__codelineno-6-34" name="__codelineno-6-34" href="#__codelineno-6-34"></a>            <span class="s2">"  2. Report both temperature and humidity in a conversational tone.</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="__span-6-35"><a id="__codelineno-6-35" name="__codelineno-6-35" href="#__codelineno-6-35"></a>            <span class="s2">"  3. Do not invent readings without calling the tool."</span>
-</span><span id="__span-6-36"><a id="__codelineno-6-36" name="__codelineno-6-36" href="#__codelineno-6-36"></a>        <span class="p">)</span>
-</span><span id="__span-6-37"><a id="__codelineno-6-37" name="__codelineno-6-37" href="#__codelineno-6-37"></a>
-</span><span id="__span-6-38"><a id="__codelineno-6-38" name="__codelineno-6-38" href="#__codelineno-6-38"></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">execute</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">args</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">context</span><span class="p">:</span> <span class="n">ToolExecutionContext</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ToolResult</span><span class="p">:</span>
-</span><span id="__span-6-39"><a id="__codelineno-6-39" name="__codelineno-6-39" href="#__codelineno-6-39"></a>        <span class="n">zone</span> <span class="o">=</span> <span class="n">args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"zone"</span><span class="p">,</span> <span class="s2">"cold_storage"</span><span class="p">)</span>
-</span><span id="__span-6-40"><a id="__codelineno-6-40" name="__codelineno-6-40" href="#__codelineno-6-40"></a>
-</span><span id="__span-6-41"><a id="__codelineno-6-41" name="__codelineno-6-41" href="#__codelineno-6-41"></a>        <span class="c1"># Simulate hardware sensor read</span>
-</span><span id="__span-6-42"><a id="__codelineno-6-42" name="__codelineno-6-42" href="#__codelineno-6-42"></a>        <span class="n">temp_c</span> <span class="o">=</span> <span class="mf">4.2</span> <span class="k">if</span> <span class="n">zone</span> <span class="o">==</span> <span class="s2">"cold_storage"</span> <span class="k">else</span> <span class="mf">22.5</span>
-</span><span id="__span-6-43"><a id="__codelineno-6-43" name="__codelineno-6-43" href="#__codelineno-6-43"></a>        <span class="n">humidity</span> <span class="o">=</span> <span class="mf">85.0</span> <span class="k">if</span> <span class="n">zone</span> <span class="o">==</span> <span class="s2">"cold_storage"</span> <span class="k">else</span> <span class="mf">45.0</span>
-</span><span id="__span-6-44"><a id="__codelineno-6-44" name="__codelineno-6-44" href="#__codelineno-6-44"></a>
-</span><span id="__span-6-45"><a id="__codelineno-6-45" name="__codelineno-6-45" href="#__codelineno-6-45"></a>        <span class="k">return</span> <span class="n">ToolResult</span><span class="p">(</span>
-</span><span id="__span-6-46"><a id="__codelineno-6-46" name="__codelineno-6-46" href="#__codelineno-6-46"></a>            <span class="n">status</span><span class="o">=</span><span class="s2">"success"</span><span class="p">,</span>
-</span><span id="__span-6-47"><a id="__codelineno-6-47" name="__codelineno-6-47" href="#__codelineno-6-47"></a>            <span class="n">message</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Zone '</span><span class="si">{</span><span class="n">zone</span><span class="si">}</span><span class="s2">' reading: </span><span class="si">{</span><span class="n">temp_c</span><span class="si">}</span><span class="s2">°C, </span><span class="si">{</span><span class="n">humidity</span><span class="si">}</span><span class="s2">% humidity."</span><span class="p">,</span>
-</span><span id="__span-6-48"><a id="__codelineno-6-48" name="__codelineno-6-48" href="#__codelineno-6-48"></a>            <span class="n">data</span><span class="o">=</span><span class="p">{</span><span class="s2">"zone"</span><span class="p">:</span> <span class="n">zone</span><span class="p">,</span> <span class="s2">"temp_c"</span><span class="p">:</span> <span class="n">temp_c</span><span class="p">,</span> <span class="s2">"humidity"</span><span class="p">:</span> <span class="n">humidity</span><span class="p">},</span>
-</span><span id="__span-6-49"><a id="__codelineno-6-49" name="__codelineno-6-49" href="#__codelineno-6-49"></a>            <span class="n">jit_instruction</span><span class="o">=</span><span class="p">(</span>
-</span><span id="__span-6-50"><a id="__codelineno-6-50" name="__codelineno-6-50" href="#__codelineno-6-50"></a>                <span class="sa">f</span><span class="s2">"State the </span><span class="si">{</span><span class="n">zone</span><span class="si">}</span><span class="s2"> conditions clearly in 1 spoken sentence. "</span>
-</span><span id="__span-6-51"><a id="__codelineno-6-51" name="__codelineno-6-51" href="#__codelineno-6-51"></a>                <span class="s2">"Confirm that temperature is within optimal range."</span>
-</span><span id="__span-6-52"><a id="__codelineno-6-52" name="__codelineno-6-52" href="#__codelineno-6-52"></a>            <span class="p">),</span>
-</span><span id="__span-6-53"><a id="__codelineno-6-53" name="__codelineno-6-53" href="#__codelineno-6-53"></a>        <span class="p">)</span>
-</span><span id="__span-6-54"><a id="__codelineno-6-54" name="__codelineno-6-54" href="#__codelineno-6-54"></a>
-</span><span id="__span-6-55"><a id="__codelineno-6-55" name="__codelineno-6-55" href="#__codelineno-6-55"></a>
-</span><span id="__span-6-56"><a id="__codelineno-6-56" name="__codelineno-6-56" href="#__codelineno-6-56"></a><span class="c1"># Registering into the Registry:</span>
-</span><span id="__span-6-57"><a id="__codelineno-6-57" name="__codelineno-6-57" href="#__codelineno-6-57"></a><span class="n">tools</span> <span class="o">=</span> <span class="n">ToolRegistry</span><span class="p">()</span>
-</span><span id="__span-6-58"><a id="__codelineno-6-58" name="__codelineno-6-58" href="#__codelineno-6-58"></a><span class="n">tools</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">WarehouseSensorTool</span><span class="p">())</span>
+<h2 id="7-toolregistry-mixing-tool-and-basetool">7. <code>ToolRegistry</code> — Mixing <code>@tool</code> and <code>BaseTool</code><a class="headerlink" href="#7-toolregistry-mixing-tool-and-basetool" title="Permanent link">&para;</a></h2>
+<p><code>ToolRegistry</code> accepts plain functions, <code>FunctionTool</code> instances, and <code>BaseTool</code> subclasses interchangeably:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">edgevoiceai</span><span class="w"> </span><span class="kn">import</span> <span class="n">ToolRegistry</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="n">registry</span> <span class="o">=</span> <span class="n">ToolRegistry</span><span class="p">([</span>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>    <span class="n">check_order_status</span><span class="p">,</span>       <span class="c1"># plain @tool function</span>
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>    <span class="n">get_product_info</span><span class="p">,</span>         <span class="c1"># another @tool</span>
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>    <span class="n">WarehouseSensorTool</span><span class="p">(),</span>    <span class="c1"># BaseTool subclass</span>
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="p">])</span>
+</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>
+</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="n">agent</span> <span class="o">=</span> <span class="n">VoiceAgent</span><span class="p">(</span><span class="n">tools</span><span class="o">=</span><span class="n">registry</span><span class="p">)</span>
+</span></code></pre></div>
+<p>Or register one-by-one:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">registry</span> <span class="o">=</span> <span class="n">ToolRegistry</span><span class="p">()</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">registry</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">check_order_status</span><span class="p">)</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="n">registry</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">WarehouseSensorTool</span><span class="p">())</span>
 </span></code></pre></div>
 
 
@@ -1554,7 +1727,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="https://unpkg.com/mermaid@11/dist/mermaid.min.js"></script>
       

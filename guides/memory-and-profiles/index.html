@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -633,7 +633,7 @@
   <a href="#1-memory-store-implementations" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Memory Store Implementations
+        1. Memory store implementations
       
     </span>
   </a>
@@ -641,10 +641,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-using-inmemorymemorystore" class="md-nav__link">
+  <a href="#2-memorytrue-shorthand" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Using InMemoryMemoryStore
+        2. memory=True shorthand
       
     </span>
   </a>
@@ -655,7 +655,7 @@
   <a href="#3-persistent-memory-with-sqlitememorystore" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Persistent Memory with SQLiteMemoryStore
+        3. Persistent memory with SQLiteMemoryStore
       
     </span>
   </a>
@@ -663,10 +663,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-automatic-context-injection-in-voiceagent" class="md-nav__link">
+  <a href="#4-pre-seeding-user-profiles" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Automatic Context Injection in VoiceAgent
+        4. Pre-seeding user profiles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-automatic-context-injection-in-voiceagent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Automatic context injection in VoiceAgent
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-passing-a-memory-store-object-directly" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Passing a memory store object directly
       
     </span>
   </a>
@@ -1121,7 +1143,7 @@
   <a href="#1-memory-store-implementations" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Memory Store Implementations
+        1. Memory store implementations
       
     </span>
   </a>
@@ -1129,10 +1151,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-using-inmemorymemorystore" class="md-nav__link">
+  <a href="#2-memorytrue-shorthand" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Using InMemoryMemoryStore
+        2. memory=True shorthand
       
     </span>
   </a>
@@ -1143,7 +1165,7 @@
   <a href="#3-persistent-memory-with-sqlitememorystore" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Persistent Memory with SQLiteMemoryStore
+        3. Persistent memory with SQLiteMemoryStore
       
     </span>
   </a>
@@ -1151,10 +1173,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-automatic-context-injection-in-voiceagent" class="md-nav__link">
+  <a href="#4-pre-seeding-user-profiles" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Automatic Context Injection in VoiceAgent
+        4. Pre-seeding user profiles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-automatic-context-injection-in-voiceagent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Automatic context injection in VoiceAgent
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-passing-a-memory-store-object-directly" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Passing a memory store object directly
       
     </span>
   </a>
@@ -1182,68 +1226,141 @@
 
 
 <h1 id="memory-context-profiles">Memory &amp; Context Profiles<a class="headerlink" href="#memory-context-profiles" title="Permanent link">&para;</a></h1>
-<p>Full-duplex conversational voice agents often interact with users across multiple turns or multiple days. Remembering user facts (e.g. name, location, preferred language, membership tier) makes the assistant feel intelligent and personal.</p>
+<p>Full-duplex voice agents often interact with users across multiple turns or multiple days. Remembering user facts (name, location, preferences, tier) makes the assistant feel intelligent and personal.</p>
 <p><code>edgevoiceai</code> separates memory into:
-1. <strong>Dialogue History</strong>: Raw chronological turns (<code>ChatMessage</code> models).
-2. <strong>Entity &amp; Profile State</strong>: Key-value facts extracted during conversations.
-3. <strong>Dynamic Prompt Injection</strong>: Automatically formatting profile context into the system prompt.</p>
+1. <strong>Dialogue History</strong> — raw chronological turns (<code>ChatMessage</code> models).
+2. <strong>Entity &amp; Profile State</strong> — key-value facts extracted during conversations.
+3. <strong>Dynamic Prompt Injection</strong> — automatically formatted context into the system prompt every session.</p>
 <hr />
-<h2 id="1-memory-store-implementations">1. Memory Store Implementations<a class="headerlink" href="#1-memory-store-implementations" title="Permanent link">&para;</a></h2>
-<p><code>edgevoiceai</code> provides two standard implementations:</p>
-<ul>
-<li><strong><code>InMemoryMemoryStore</code></strong>: Ephemeral, zero-dependency in-memory dictionary. Ideal for testing and single-session interactions.</li>
-<li><strong><code>SQLiteMemoryStore</code></strong>: Lightweight file-backed SQL database. Persists conversations and user profiles across application restarts with async queries.</li>
-</ul>
+<h2 id="1-memory-store-implementations">1. Memory store implementations<a class="headerlink" href="#1-memory-store-implementations" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Persistence</th>
+<th>Use case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>InMemoryMemoryStore</code></td>
+<td>In-process RAM</td>
+<td>Testing, single-session demos</td>
+</tr>
+<tr>
+<td><code>SQLiteMemoryStore</code></td>
+<td>File-backed SQLite</td>
+<td>Production edge devices, persistent multi-session</td>
+</tr>
+</tbody>
+</table>
 <hr />
-<h2 id="2-using-inmemorymemorystore">2. Using <code>InMemoryMemoryStore</code><a class="headerlink" href="#2-using-inmemorymemorystore" title="Permanent link">&para;</a></h2>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">edgevoiceai</span><span class="w"> </span><span class="kn">import</span> <span class="n">InMemoryMemoryStore</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">example</span><span class="p">():</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">memory</span> <span class="o">=</span> <span class="n">InMemoryMemoryStore</span><span class="p">()</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">session_id</span> <span class="o">=</span> <span class="s2">"user_42"</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="c1"># Pre-seed known profile details</span>
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="k">await</span> <span class="n">memory</span><span class="o">.</span><span class="n">update_profile</span><span class="p">(</span><span class="n">session_id</span><span class="p">,</span> <span class="p">{</span>
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>        <span class="s2">"user_name"</span><span class="p">:</span> <span class="s2">"Rohan Sharma"</span><span class="p">,</span>
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>        <span class="s2">"city"</span><span class="p">:</span> <span class="s2">"Mumbai"</span><span class="p">,</span>
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>        <span class="s2">"tier"</span><span class="p">:</span> <span class="s2">"Premium Gold"</span><span class="p">,</span>
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="p">})</span>
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="c1"># Add dialogue turns</span>
-</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="k">await</span> <span class="n">memory</span><span class="o">.</span><span class="n">add_message</span><span class="p">(</span><span class="n">session_id</span><span class="p">,</span> <span class="n">role</span><span class="o">=</span><span class="s2">"user"</span><span class="p">,</span> <span class="n">content</span><span class="o">=</span><span class="s2">"Hello!"</span><span class="p">)</span>
-</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="k">await</span> <span class="n">memory</span><span class="o">.</span><span class="n">add_message</span><span class="p">(</span><span class="n">session_id</span><span class="p">,</span> <span class="n">role</span><span class="o">=</span><span class="s2">"assistant"</span><span class="p">,</span> <span class="n">content</span><span class="o">=</span><span class="s2">"Hello Rohan! How can I help you today?"</span><span class="p">)</span>
-</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="c1"># Inspect the dynamically generated context prompt</span>
-</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="n">context_prompt</span> <span class="o">=</span> <span class="k">await</span> <span class="n">memory</span><span class="o">.</span><span class="n">build_context_prompt</span><span class="p">(</span><span class="n">session_id</span><span class="p">)</span>
-</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">context_prompt</span><span class="p">)</span>
-</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
-</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">example</span><span class="p">())</span>
+<h2 id="2-memorytrue-shorthand">2. <code>memory=True</code> shorthand<a class="headerlink" href="#2-memorytrue-shorthand" title="Permanent link">&para;</a></h2>
+<p>The simplest way to enable memory — <code>VoiceAgent</code> creates an <code>InMemoryMemoryStore</code> automatically:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">edgevoiceai</span><span class="w"> </span><span class="kn">import</span> <span class="n">VoiceAgent</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">agent</span> <span class="o">=</span> <span class="n">VoiceAgent</span><span class="p">(</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">system_instruction</span><span class="o">=</span><span class="s2">"You are a helpful assistant with a good memory."</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">memory</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">agent</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+</span></code></pre></div>
+<hr />
+<h2 id="3-persistent-memory-with-sqlitememorystore">3. Persistent memory with <code>SQLiteMemoryStore</code><a class="headerlink" href="#3-persistent-memory-with-sqlitememorystore" title="Permanent link">&para;</a></h2>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">edgevoiceai</span><span class="w"> </span><span class="kn">import</span> <span class="n">VoiceAgent</span><span class="p">,</span> <span class="n">SQLiteMemoryStore</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">agent</span> <span class="o">=</span> <span class="n">VoiceAgent</span><span class="p">(</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="n">system_instruction</span><span class="o">=</span><span class="s2">"You are a personal assistant."</span><span class="p">,</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">memory</span><span class="o">=</span><span class="n">SQLiteMemoryStore</span><span class="p">(</span><span class="n">db_path</span><span class="o">=</span><span class="s2">"conversations.db"</span><span class="p">),</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="p">)</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">agent</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+</span></code></pre></div>
+<p>The database automatically initializes <code>voice_sessions</code>, <code>voice_messages</code>, and <code>voice_profiles</code> tables on first use.</p>
+<hr />
+<h2 id="4-pre-seeding-user-profiles">4. Pre-seeding user profiles<a class="headerlink" href="#4-pre-seeding-user-profiles" title="Permanent link">&para;</a></h2>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">edgevoiceai</span><span class="w"> </span><span class="kn">import</span> <span class="n">InMemoryMemoryStore</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">example</span><span class="p">():</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">memory</span> <span class="o">=</span> <span class="n">InMemoryMemoryStore</span><span class="p">()</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">session_id</span> <span class="o">=</span> <span class="s2">"user_42"</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="c1"># Pre-seed known profile details</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="k">await</span> <span class="n">memory</span><span class="o">.</span><span class="n">update_profile</span><span class="p">(</span><span class="n">session_id</span><span class="p">,</span> <span class="p">{</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>        <span class="s2">"user_name"</span><span class="p">:</span> <span class="s2">"Rohan Sharma"</span><span class="p">,</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>        <span class="s2">"city"</span><span class="p">:</span> <span class="s2">"Mumbai"</span><span class="p">,</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>        <span class="s2">"tier"</span><span class="p">:</span> <span class="s2">"Premium Gold"</span><span class="p">,</span>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="p">})</span>
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    <span class="c1"># Add dialogue turns manually</span>
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>    <span class="k">await</span> <span class="n">memory</span><span class="o">.</span><span class="n">add_message</span><span class="p">(</span><span class="n">session_id</span><span class="p">,</span> <span class="n">role</span><span class="o">=</span><span class="s2">"user"</span><span class="p">,</span> <span class="n">content</span><span class="o">=</span><span class="s2">"Hello!"</span><span class="p">)</span>
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>    <span class="k">await</span> <span class="n">memory</span><span class="o">.</span><span class="n">add_message</span><span class="p">(</span><span class="n">session_id</span><span class="p">,</span> <span class="n">role</span><span class="o">=</span><span class="s2">"assistant"</span><span class="p">,</span> <span class="n">content</span><span class="o">=</span><span class="s2">"Hello Rohan! How can I help?"</span><span class="p">)</span>
+</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
+</span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="c1"># Inspect the generated context prompt</span>
+</span><span id="__span-2-20"><a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>    <span class="n">context_prompt</span> <span class="o">=</span> <span class="k">await</span> <span class="n">memory</span><span class="o">.</span><span class="n">build_context_prompt</span><span class="p">(</span><span class="n">session_id</span><span class="p">)</span>
+</span><span id="__span-2-21"><a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">context_prompt</span><span class="p">)</span>
+</span><span id="__span-2-22"><a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>
+</span><span id="__span-2-23"><a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">example</span><span class="p">())</span>
 </span></code></pre></div>
 <p>Output:
-<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>[KNOWN USER CONTEXT &amp; PROFILE]
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>• user_name: Rohan Sharma
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>• city: Mumbai
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>• tier: Premium Gold
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>[KNOWN USER CONTEXT]
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>• User Name: Rohan Sharma
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>• City: Mumbai
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>• Tier: Premium Gold
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>(Use these known details naturally; do not repeatedly re-ask the user for them)
 </span></code></pre></div></p>
 <hr />
-<h2 id="3-persistent-memory-with-sqlitememorystore">3. Persistent Memory with <code>SQLiteMemoryStore</code><a class="headerlink" href="#3-persistent-memory-with-sqlitememorystore" title="Permanent link">&para;</a></h2>
-<p>For production edge devices or servers, use <code>SQLiteMemoryStore</code>:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">edgevoiceai</span><span class="w"> </span><span class="kn">import</span> <span class="n">SQLiteMemoryStore</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">memory</span> <span class="o">=</span> <span class="n">SQLiteMemoryStore</span><span class="p">(</span><span class="n">db_path</span><span class="o">=</span><span class="s2">"conversations.db"</span><span class="p">)</span>
+<h2 id="5-automatic-context-injection-in-voiceagent">5. Automatic context injection in <code>VoiceAgent</code><a class="headerlink" href="#5-automatic-context-injection-in-voiceagent" title="Permanent link">&para;</a></h2>
+<p>When a memory store is set, <code>VoiceAgent</code> automatically:
+1. Records every AI turn via <code>memory.add_message(session_id, role="assistant", content=...)</code>.
+2. Calls <code>memory.build_context_prompt(session_id)</code> before each Gemini handshake.
+3. Injects the resulting profile block into the effective system instruction.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">edgevoiceai</span><span class="w"> </span><span class="kn">import</span> <span class="n">VoiceAgent</span><span class="p">,</span> <span class="n">SQLiteMemoryStore</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">agent</span> <span class="o">=</span> <span class="n">VoiceAgent</span><span class="p">(</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="n">system_instruction</span><span class="o">=</span><span class="s2">"You are a personal banking assistant."</span><span class="p">,</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="n">memory</span><span class="o">=</span><span class="n">SQLiteMemoryStore</span><span class="p">(</span><span class="s2">"banking.db"</span><span class="p">),</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="p">)</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Inspect effective prompt at any time</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">prompt</span> <span class="o">=</span> <span class="k">await</span> <span class="n">agent</span><span class="o">.</span><span class="n">build_effective_system_instruction</span><span class="p">(</span><span class="s2">"session_xyz"</span><span class="p">)</span>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="nb">print</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>
 </span></code></pre></div>
-<p>The database automatically initializes the required <code>conversations</code>, <code>messages</code>, and <code>user_profiles</code> tables.</p>
 <hr />
-<h2 id="4-automatic-context-injection-in-voiceagent">4. Automatic Context Injection in <code>VoiceAgent</code><a class="headerlink" href="#4-automatic-context-injection-in-voiceagent" title="Permanent link">&para;</a></h2>
-<p>When you pass a memory store to <code>VoiceAgent</code>:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">agent</span> <span class="o">=</span> <span class="n">VoiceAgent</span><span class="p">(</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="n">tools</span><span class="o">=</span><span class="n">tools</span><span class="p">,</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="n">memory</span><span class="o">=</span><span class="n">memory</span><span class="p">,</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="p">)</span>
+<h2 id="6-passing-a-memory-store-object-directly">6. Passing a memory store object directly<a class="headerlink" href="#6-passing-a-memory-store-object-directly" title="Permanent link">&para;</a></h2>
+<p>You can still pass a fully-configured store as before — both APIs are supported:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">edgevoiceai</span><span class="w"> </span><span class="kn">import</span> <span class="n">VoiceAgent</span><span class="p">,</span> <span class="n">VoiceConfig</span><span class="p">,</span> <span class="n">InMemoryMemoryStore</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">memory</span> <span class="o">=</span> <span class="n">InMemoryMemoryStore</span><span class="p">()</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="k">await</span> <span class="n">memory</span><span class="o">.</span><span class="n">update_profile</span><span class="p">(</span><span class="s2">"user_1"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Priya"</span><span class="p">,</span> <span class="s2">"language"</span><span class="p">:</span> <span class="s2">"Hindi"</span><span class="p">})</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="n">agent</span> <span class="o">=</span> <span class="n">VoiceAgent</span><span class="p">(</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    <span class="n">config</span><span class="o">=</span><span class="n">VoiceConfig</span><span class="p">(</span><span class="n">api_key</span><span class="o">=</span><span class="s2">"..."</span><span class="p">),</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    <span class="n">memory</span><span class="o">=</span><span class="n">memory</span><span class="p">,</span>                <span class="c1"># pass the instance directly</span>
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="p">)</span>
 </span></code></pre></div>
-<p>At the start of every session or turn, <code>agent.build_effective_system_instruction(session_id)</code> automatically calls <code>memory.build_context_prompt(session_id)</code> and injects the facts directly into Gemini's system instructions.</p>
+<table>
+<thead>
+<tr>
+<th><code>memory=</code> value</th>
+<th>Behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>True</code></td>
+<td>Creates <code>InMemoryMemoryStore()</code> automatically</td>
+</tr>
+<tr>
+<td><code>False</code> or <code>None</code></td>
+<td>No memory — stateless sessions</td>
+</tr>
+<tr>
+<td><code>BaseMemoryStore</code> instance</td>
+<td>Uses your store as-is</td>
+</tr>
+</tbody>
+</table>
 
 
 
@@ -1302,7 +1419,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="https://unpkg.com/mermaid@11/dist/mermaid.min.js"></script>
       

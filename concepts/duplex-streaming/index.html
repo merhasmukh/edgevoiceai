@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -798,10 +798,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#upstream-_capture_and_send" class="md-nav__link">
+  <a href="#upstream-mic_to_gemini" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Upstream: _capture_and_send
+        Upstream: mic_to_gemini
       
     </span>
   </a>
@@ -809,10 +809,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#downstream-_receive_and_play" class="md-nav__link">
+  <a href="#downstream-gemini_to_speaker" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Downstream: _receive_and_play
+        Downstream: gemini_to_speaker
       
     </span>
   </a>
@@ -1214,10 +1214,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#upstream-_capture_and_send" class="md-nav__link">
+  <a href="#upstream-mic_to_gemini" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Upstream: _capture_and_send
+        Upstream: mic_to_gemini
       
     </span>
   </a>
@@ -1225,10 +1225,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#downstream-_receive_and_play" class="md-nav__link">
+  <a href="#downstream-gemini_to_speaker" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Downstream: _receive_and_play
+        Downstream: gemini_to_speaker
       
     </span>
   </a>
@@ -1283,7 +1283,7 @@
     Note over User,Speaker: Full-Duplex Simultaneous I/O
     par Upstream Mic Stream
         User-&gt;&gt;Edge: Capture 512 samples (32ms chunk)
-        Edge-&gt;&gt;Gemini: {"realtimeInput": {"mediaChunks": [{"data": "&lt;base64&gt;"}]}}
+        Edge-&gt;&gt;Gemini: {"realtimeInput": {"audio": {"mimeType": "audio/pcm;rate=16000", "data": "&lt;base64&gt;"}}}
     and Downstream Audio Stream
         Gemini-&gt;&gt;Edge: {"serverContent": {"modelTurn": {"parts": [{"inlineData": "&lt;base64&gt;"}]}}}
         Edge-&gt;&gt;Speaker: Play 24kHz PCM chunk (non-blocking)
@@ -1368,26 +1368,26 @@
 <h2 id="3-concurrent-worker-coroutines">3. Concurrent Worker Coroutines<a class="headerlink" href="#3-concurrent-worker-coroutines" title="Permanent link">&para;</a></h2>
 <p>Inside <code>VoiceAgent.run_edge</code>, audio I/O and protocol management are split into two parallel asynchronous tasks:</p>
 <pre class="mermaid"><code>flowchart LR
-    subgraph MicLoop ["Microphone Loop (_capture_and_send)"]
+    subgraph MicLoop ["Microphone Loop (mic_to_gemini)"]
         A["MicrophoneStream"] --&gt; B["VAD &amp; Noise Gate"]
         B --&gt; C["Interrupt Streak Detection"]
         C --&gt; D["WebSocket Send realtimeInput"]
     end
 
-    subgraph SpkLoop ["Speaker Loop (_receive_and_play)"]
+    subgraph SpkLoop ["Speaker Loop (gemini_to_speaker)"]
         E["WebSocket Recv"] --&gt; F{"Message Type"}
         F --&gt;|inlineData Audio| G["AudioPlayer Queue"]
         F --&gt;|toolCall| H["Execute Tool &amp; Send toolResponse"]
         F --&gt;|outputTranscription| I["Emit Realtime Transcript"]
     end</code></pre>
-<h3 id="upstream-_capture_and_send">Upstream: <code>_capture_and_send</code><a class="headerlink" href="#upstream-_capture_and_send" title="Permanent link">&para;</a></h3>
+<h3 id="upstream-mic_to_gemini">Upstream: <code>mic_to_gemini</code><a class="headerlink" href="#upstream-mic_to_gemini" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Reads 512-sample PCM chunks non-blockingly from <code>MicrophoneStream</code>.</li>
 <li>Calculates Root Mean Square (RMS) energy to detect speech vs. background noise.</li>
 <li>Checks if the user is interrupting active AI playback (barge-in).</li>
 <li>Encodes speech chunks to Base64 and sends them over the WebSocket connection.</li>
 </ul>
-<h3 id="downstream-_receive_and_play">Downstream: <code>_receive_and_play</code><a class="headerlink" href="#downstream-_receive_and_play" title="Permanent link">&para;</a></h3>
+<h3 id="downstream-gemini_to_speaker">Downstream: <code>gemini_to_speaker</code><a class="headerlink" href="#downstream-gemini_to_speaker" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Listens for incoming server frames from Gemini.</li>
 <li>Decodes Base64 audio PCM and feeds it into the low-latency <code>AudioPlayer</code> thread queue.</li>
@@ -1459,7 +1459,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="https://unpkg.com/mermaid@11/dist/mermaid.min.js"></script>
       
