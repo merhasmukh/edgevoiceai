@@ -5,6 +5,7 @@ Complete, runnable examples located in the [`examples/`](https://github.com/merh
 ```bash
 pip install "edgevoiceai[audio]"
 export GEMINI_API_KEY="your-gemini-api-key-here"
+# Or add GEMINI_API_KEY=... to a local .env file (auto-loaded)
 ```
 
 ---
@@ -22,6 +23,7 @@ export GEMINI_API_KEY="your-gemini-api-key-here"
 | **07. Inline Tools** | `@agent.tool()` decorator sharing stateful app objects (shopping cart) | `examples/07_inline_tools.py` |
 | **08. Guardrails** | Off-topic blocking (`TopicGuard`) and auto-goodbye (`FarewellDetector`) | `examples/08_guardrails.py` |
 | **09. Full Agent** | Combining tools, RAG, SQLite memory, guardrails, and WhatsApp together | `examples/09_full_agent.py` |
+| **10. Logging** | Opt-in rotating trace log (`edgevoice_logs.log`) & `enable_logging()` | `examples/10_logging.py` |
 
 ---
 
@@ -242,3 +244,21 @@ agent.run()
 ## 09. Full-Featured Production Agent
 
 See [`examples/09_full_agent.py`](https://github.com/merhasmukh/edgevoiceai/blob/main/examples/09_full_agent.py) for a complete customer support agent combining `RAGRetriever`, `@tool` functions, `SQLiteMemoryStore`, `TopicGuard`, `FarewellDetector`, and `WhatsAppConfig`.
+
+---
+
+## 10. Logging & Trace File (`edgevoice_logs.log`)
+
+Enable full structured tracing (VAD, Gemini Live turns, tool calls, RAG, WhatsApp) to a rotating 5 MB log file using `enable_logging()`, `VoiceAgent(..., log_file=...)`, or `EDGEVOICEAI_LOG_FILE`:
+
+```python
+from edgevoiceai import VoiceAgent, enable_logging
+
+enable_logging(level="DEBUG", log_file="edgevoice_logs.log")
+
+agent = VoiceAgent(
+    system_instruction="You are a helpful voice assistant.",
+    log_file="edgevoice_logs.log",
+)
+agent.run()
+```

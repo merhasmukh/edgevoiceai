@@ -5,10 +5,13 @@ Supports local, on-premise, and cloud Qdrant instances.
 
 from __future__ import annotations
 
+import logging
 import os
 from typing import Any
 from edgevoiceai.rag.chunk import DocumentChunk
 from edgevoiceai.rag.stores.base import BaseVectorStore
+
+_logger = logging.getLogger("edgevoiceai.rag.qdrant")
 
 try:
     # pyright: ignore[reportMissingImports]
@@ -84,7 +87,7 @@ class QdrantVectorStore(BaseVectorStore):
                 )
             return True
         except Exception as exc:
-            print(f"⚠️  [QdrantVectorStore] Collection init skipped/error: {exc}")
+            _logger.warning("[QdrantVectorStore] Collection init skipped/error: %s", exc)
             return False
 
     async def get_stats(self) -> dict[str, Any]:
@@ -138,7 +141,7 @@ class QdrantVectorStore(BaseVectorStore):
             )
             return len(point_ids)
         except Exception as exc:
-            print(f"⚠️  [QdrantVectorStore] Delete points error: {exc}")
+            _logger.warning("[QdrantVectorStore] Delete points error: %s", exc)
             return 0
 
     async def delete_by_filter(self, filter_metadata: dict[str, Any]) -> bool:
@@ -161,7 +164,7 @@ class QdrantVectorStore(BaseVectorStore):
             )
             return True
         except Exception as exc:
-            print(f"⚠️  [QdrantVectorStore] Delete by filter error: {exc}")
+            _logger.warning("[QdrantVectorStore] Delete by filter error: %s", exc)
             return False
 
     async def search(
@@ -225,7 +228,7 @@ class QdrantVectorStore(BaseVectorStore):
 
             return chunks
         except Exception as exc:
-            print(f"⚠️  [QdrantVectorStore] Search error on {self.collection_name}: {exc}")
+            _logger.warning("[QdrantVectorStore] Search error on %s: %s", self.collection_name, exc)
             return []
 
     async def upsert(

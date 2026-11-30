@@ -6,8 +6,11 @@ Produces high-quality 768-dimensional dense vectors using Google Gemini API.
 from __future__ import annotations
 
 import asyncio
+import logging
 import os
 from typing import Any
+
+_logger = logging.getLogger("edgevoiceai.rag.embeddings")
 
 try:
     import httpx
@@ -162,14 +165,14 @@ class GeminiEmbeddings(BaseEmbeddingModel):
                                 wait_time = (2 ** attempt) * 3.0 + 3.0
                         else:
                             wait_time = (2 ** attempt) * 3.0 + 3.0
-                        print(f"⏳ [GeminiEmbeddings] Rate limit 429 on batch {b_idx + 1}/{total_batches}, waiting {wait_time:.1f}s...")
+                        _logger.warning("[GeminiEmbeddings] Rate limit 429 on batch %d/%d, waiting %.1fs...", b_idx + 1, total_batches, wait_time)
                         await asyncio.sleep(wait_time)
                         continue
                     raise exc
                 except Exception as exc:
                     if attempt < max_retries - 1:
                         wait_time = (2 ** attempt) * 2.5
-                        print(f"⚠️ [GeminiEmbeddings] Network error on batch {b_idx + 1}/{total_batches} ({exc}), retrying in {wait_time:.1f}s...")
+                        _logger.warning("[GeminiEmbeddings] Network error on batch %d/%d (%s), retrying in %.1fs...", b_idx + 1, total_batches, exc, wait_time)
                         await asyncio.sleep(wait_time)
                         continue
                     raise exc

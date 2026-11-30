@@ -7,11 +7,14 @@ Zero external services or Docker containers required. Ideal for edge devices and
 from __future__ import annotations
 
 import json
+import logging
 import math
 import os
 from typing import Any
 from edgevoiceai.rag.chunk import DocumentChunk
 from edgevoiceai.rag.stores.base import BaseVectorStore
+
+_logger = logging.getLogger("edgevoiceai.rag.memory")
 
 
 def cosine_similarity(v1: list[float], v2: list[float]) -> float:
@@ -204,6 +207,6 @@ class InMemoryVectorStore(BaseVectorStore):
                 store._chunks.append(chunk)
                 store._vectors.append(vec if isinstance(vec, list) else [])
         except Exception as exc:
-            print(f"⚠️  [InMemoryVectorStore] Error loading {filepath}: {exc}")
+            _logger.warning("[InMemoryVectorStore] Error loading %s: %s", filepath, exc)
 
         return store

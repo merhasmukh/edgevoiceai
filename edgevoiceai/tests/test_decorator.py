@@ -390,3 +390,245 @@ def test_whatsapp_normalize_phone_international():
     assert in_client.normalize_phone("9876543211") == "919876543211"
     assert in_client.normalize_phone("2125550199") == ""
 
+
+def test_voice_config_dotenv_autoload(monkeypatch, tmp_path):
+    from edgevoiceai import VoiceConfig
+
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".env").write_text('GEMINI_API_KEY="dotenv_loaded_key"\n', encoding="utf-8")
+
+    cfg = VoiceConfig()
+    assert cfg.api_key == "dotenv_loaded_key"
+
+
+@pytest.mark.asyncio
+async def test_run_edge_missing_api_key_raises_immediately(monkeypatch, tmp_path):
+    import edgevoiceai.agent as agent_mod
+
+    monkeypatch.setattr(agent_mod, "websockets", object())
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.chdir(tmp_path)
+    agent = VoiceAgent(api_key="")
+    with pytest.raises(ValueError, match="Gemini API key is required"):
+        await agent.run_edge()
+
+
+@pytest.mark.asyncio
+async def test_run_edge_stops_on_1008_permission_denied(monkeypatch):
+    import edgevoiceai.agent as agent_mod
+
+    class _FakeWS:
+        def __call__(self, *args, **kwargs):
+            return self
+
+        async def __aenter__(self):
+            raise Exception("received 1008 (policy violation) Permission denied on the service.")
+
+        async def __aexit__(self, exc_type, exc, tb):
+            return False
+
+    fake_websockets = type("FakeWSMod", (), {"connect": _FakeWS()})()
+    monkeypatch.setattr(agent_mod, "websockets", fake_websockets)
+
+    agent = VoiceAgent(api_key="invalid_key")
+    with pytest.raises(RuntimeError, match="Gemini Live rejected connection"):
+        await agent.run_edge()
+
+
+# ---------------------------------------------------------------------------
+# 14.  Opt-in rotating file logging (edgevoice_logs.log)
+# ---------------------------------------------------------------------------
+
+def test_enable_logging_rotating_file_and_dedup(tmp_path):
+    import logging
+    from edgevoiceai import disable_logging, enable_logging
+
+    log_path = tmp_path / "logs" / "edgevoice_logs.log"
+    try:
+        logger = enable_logging(level="DEBUG", log_file=str(log_path), console=False)
+        # Re-enabling replaces managed handlers cleanly without duplicates
+        logger = enable_logging(level="DEBUG", log_file=str(log_path), console=False)
+        managed = [h for h in logger.handlers if getattr(h, "_edgevoiceai_managed", False)]
+        assert len(managed) == 1
+
+        logging.getLogger("edgevoiceai.agent").debug("trace message 1")
+        logging.getLogger("edgevoiceai.tools").info("trace message 2")
+        for h in logger.handlers:
+            h.flush()
+
+        contents = log_path.read_text(encoding="utf-8")
+        assert "trace message 1" in contents
+        assert "trace message 2" in contents
+        assert "edgevoiceai.agent" in contents
+    finally:
+        disable_logging()
+
+
+def test_voice_agent_log_file_env_and_kwarg(monkeypatch, tmp_path):
+    import logging
+    from edgevoiceai import disable_logging
+
+    log_path = tmp_path / "edgevoice_logs.log"
+    try:
+        monkeypatch.setenv("EDGEVOICEAI_LOG_FILE", str(log_path))
+        agent = VoiceAgent(api_key="test_key")
+        assert agent.config.log_file == str(log_path)
+
+        logging.getLogger("edgevoiceai.agent").debug("env trace works")
+        root_logger = logging.getLogger("edgevoiceai")
+        for h in root_logger.handlers:
+            h.flush()
+
+        assert "env trace works" in log_path.read_text(encoding="utf-8")
+    finally:
+        disable_logging()
+
+
+# ---------------------------------------------------------------------------
+# 15.  Multi-turn audioStreamEnd & Python 3.13 resampler fallback
+# ---------------------------------------------------------------------------
+
+def test_encode_audio_stream_end():
+    import json
+    from edgevoiceai import GeminiLiveProtocol
+
+    payload = json.loads(GeminiLiveProtocol.encode_audio_stream_end())
+    assert payload == {"realtimeInput": {"audioStreamEnd": True}}
+
+
+def test_microphone_linear_resample_fallback():
+    import struct
+    from edgevoiceai import MicrophoneStream
+
+    mic = MicrophoneStream(capture_rate=48000, target_rate=16000)
+    # 480 samples at 48kHz -> 160 samples at 16kHz
+    pcm_48k = struct.pack("<480h", *([1000] * 480))
+    pcm_16k = mic._resample_linear(pcm_48k)
+    assert len(pcm_16k) == 160 * 2
+
+
+@pytest.mark.asyncio
+async def test_run_edge_multi_turn_emits_audio_stream_end(monkeypatch):
+    import json
+    import struct
+    import edgevoiceai.agent as agent_mod
+
+    sent_payloads: list[dict] = []
+    loud_pcm = struct.pack("<512h", *([2000] * 512))
+    silent_pcm = b"\x00" * 1024
+
+    class _FakeMic:
+        def __init__(self, *args, **kwargs):
+            import queue
+            self.queue: queue.Queue = queue.Queue()
+            # Two distinct user utterances separated by silence (> hang_frames=2)
+            self._chunks = (
+                [loud_pcm] * 2 + [silent_pcm] * 5 +
+                [loud_pcm] * 2 + [silent_pcm] * 5
+            )
+
+        def get_chunk(self, block=False, timeout=None):
+            if self._chunks:
+                return self._chunks.pop(0)
+            return None
+
+        def close(self):
+            pass
+
+    class _FakePlayer:
+        def __init__(self, *args, **kwargs):
+            self.played: list[bytes] = []
+
+        def feed(self, chunk: bytes):
+            self.played.append(chunk)
+
+        def is_playing(self) -> bool:
+            return False
+
+        def clear(self):
+            pass
+
+        def close(self):
+            pass
+
+    class _FakeMediaPlayer:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def is_playing(self) -> bool:
+            return False
+
+        def stop(self):
+            pass
+
+        def close(self):
+            pass
+
+    class _MockWS:
+        def __init__(self, agent_ref):
+            self.agent_ref = agent_ref
+            self._recv_queue: asyncio.Queue[str] = asyncio.Queue()
+            self._recv_queue.put_nowait(json.dumps({"setupComplete": {}}))
+            self._user_turns = 0
+
+        async def send(self, msg: str):
+            data = json.loads(msg)
+            sent_payloads.append(data)
+            if data.get("realtimeInput", {}).get("audioStreamEnd"):
+                self._user_turns += 1
+                await self._recv_queue.put(json.dumps({
+                    "serverContent": {
+                        "modelTurn": {"parts": [{"text": f"reply {self._user_turns}"}]},
+                        "turnComplete": True,
+                    }
+                }))
+
+        async def recv(self) -> str:
+            return await self._recv_queue.get()
+
+        def __aiter__(self):
+            return self
+
+        async def __anext__(self):
+            if self.agent_ref._shutdown_event.is_set() and self._recv_queue.empty():
+                raise StopAsyncIteration
+            try:
+                return await asyncio.wait_for(self._recv_queue.get(), timeout=1.0)
+            except asyncio.TimeoutError:
+                raise StopAsyncIteration
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return False
+
+    turns_completed: list[str] = []
+    agent = VoiceAgent(
+        api_key="test_key",
+        greeting_message=None,
+    )
+    agent.config.hang_frames = 2
+    agent.config.noise_gate_threshold = 250
+
+    def _on_turn(txt: str) -> None:
+        turns_completed.append(txt)
+        if len(turns_completed) >= 2:
+            agent.stop()
+
+    agent.on_turn_complete = _on_turn
+
+    ws_instance = _MockWS(agent)
+    fake_ws_mod = type("FakeWSMod", (), {"connect": lambda *a, **kw: ws_instance})()
+    monkeypatch.setattr(agent_mod, "websockets", fake_ws_mod)
+    monkeypatch.setattr(agent_mod, "MicrophoneStream", _FakeMic)
+    monkeypatch.setattr(agent_mod, "AudioPlayer", _FakePlayer)
+    monkeypatch.setattr(agent_mod, "MediaAudioPlayer", _FakeMediaPlayer)
+
+    await agent.run_edge()
+
+    stream_ends = [p for p in sent_payloads if p.get("realtimeInput", {}).get("audioStreamEnd") is True]
+    assert len(stream_ends) >= 2
+    assert turns_completed == ["reply 1", "reply 2"]
+

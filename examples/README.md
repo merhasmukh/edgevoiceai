@@ -24,6 +24,7 @@ export GEMINI_API_KEY="your-key-here"
 | [`07_inline_tools.py`](07_inline_tools.py) | `@agent.tool()` — register tools with shared app state |
 | [`08_guardrails.py`](08_guardrails.py) | Topic guard + farewell detection |
 | [`09_full_agent.py`](09_full_agent.py) | Everything combined — production-ready customer support agent |
+| [`10_logging.py`](10_logging.py) | Rotating file (`edgevoice_logs.log`) & structured console tracing |
 
 ---
 
@@ -73,4 +74,10 @@ def my_tool(x: str) -> str:
 ```python
 retriever = RAGRetriever(GeminiEmbeddings(), InMemoryVectorStore())
 await retriever.add_texts(["Fact 1", "Fact 2"], titles=["Title 1", "Title 2"])
+```
+
+### Trace everything to a rotating log file
+```python
+agent = VoiceAgent(..., log_file="edgevoice_logs.log")
+# Or via env var: export EDGEVOICEAI_LOG_FILE="edgevoice_logs.log"
 ```

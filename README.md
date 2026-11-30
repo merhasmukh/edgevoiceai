@@ -123,6 +123,7 @@ pip install "edgevoiceai[all]"
 
 ```bash
 export GEMINI_API_KEY="your-google-ai-studio-api-key"
+# Or add GEMINI_API_KEY=... to a local .env file (auto-loaded)
 ```
 
 ### 2. Run a Full-Duplex Voice Assistant
@@ -157,7 +158,20 @@ agent = VoiceAgent(
 agent.run()
 ```
 
-> Want more examples (RAG, IoT sensors, SQLite memory, WhatsApp notifications, guardrails)? Check out the [`examples/`](examples/) folder!
+> Want more examples (RAG, IoT sensors, SQLite memory, WhatsApp notifications, guardrails, logging)? Check out the [`examples/`](examples/) folder!
+
+### 3. Tracing & Debugging (`edgevoice_logs.log`)
+
+`edgevoiceai` is quiet by default (`NullHandler`). To write full `DEBUG` traces (VAD, turns, tool calls, RAG, and connection events) to a rotating log file:
+
+```python
+from edgevoiceai import VoiceAgent
+
+agent = VoiceAgent(
+    system_instruction="You are a helpful assistant.",
+    log_file="edgevoice_logs.log",  # or export EDGEVOICEAI_LOG_FILE=edgevoice_logs.log
+)
+```
 
 ---
 

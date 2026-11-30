@@ -13,6 +13,7 @@ from edgevoiceai.audio.vad import VADConfig, VoiceActivityDetector, compute_rms
 from edgevoiceai.config import AudioConfig, RAGConfig, VoiceConfig
 from edgevoiceai.guardrails.farewell import FarewellDetector
 from edgevoiceai.guardrails.topic_guard import TopicGuard
+from edgevoiceai.logging_config import disable_logging, enable_logging
 from edgevoiceai.memory.extractor import EntityExtractor
 from edgevoiceai.memory.message import ChatMessage, ConversationSession
 from edgevoiceai.memory.stores.base import BaseMemoryStore
@@ -44,7 +45,7 @@ from edgevoiceai.tools.rag_tool import KnowledgeBaseTool
 from edgevoiceai.tools.registry import ToolRegistry
 from edgevoiceai.tools.sensor_tool import SensorTelemetryTool
 
-__version__ = "0.2.0"
+__version__ = "0.2.3"
 
 
 __all__ = [
@@ -53,6 +54,8 @@ __all__ = [
     "VoiceConfig",
     "AudioConfig",
     "RAGConfig",
+    "enable_logging",
+    "disable_logging",
     # Documentation & Mounting
     "mount_docs",
     "serve_docs",

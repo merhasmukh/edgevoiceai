@@ -6,10 +6,13 @@ contact information across conversational turns before sending.
 
 from __future__ import annotations
 
+import logging
 import re
 import time
 from typing import Any, Callable, Coroutine, Dict, Optional
 from edgevoiceai.tools.base import BaseTool, ToolResult, ToolExecutionContext
+
+_logger = logging.getLogger("edgevoiceai.tools.notification")
 
 
 def default_normalize_phone(raw: str) -> str:
@@ -111,7 +114,7 @@ class TwoTurnConfirmationNotificationTool(BaseTool):
 
         phone = self.normalize_phone_func(phone_raw)
         if not phone:
-            print(f"📲 [{self.name}] ❌ Blocked invalid/dummy phone: {phone_raw!r}")
+            _logger.warning("[%s] Blocked invalid/dummy phone: %r", self.name, phone_raw)
             if self.invalid_phone_message_builder:
                 msg = self.invalid_phone_message_builder(phone_raw)
             else:
@@ -145,7 +148,7 @@ class TwoTurnConfirmationNotificationTool(BaseTool):
                 "asked_at_turn": curr_turn,
                 "timestamp": time.time(),
             }
-            print(f"📲 [{self.name} Gate] ⏳ Confirmation requested for {phone} (Turn {curr_turn}). Holding send...")
+            _logger.info("[%s Gate] Confirmation requested for %s (Turn %d). Holding send.", self.name, phone, curr_turn)
             if self.confirmation_needed_message_builder:
                 conf_msg = self.confirmation_needed_message_builder(phone, phone_raw)
             else:
@@ -162,16 +165,16 @@ class TwoTurnConfirmationNotificationTool(BaseTool):
             send_res = await self.sender_func(phone, formatted_text)
             if send_res.get("status") == "error":
                 err_msg = f"Notification send failed: {send_res.get('error', 'Unknown error')}"
-                print(f"📲 [{self.name}] Send failed to {phone}: {send_res}")
+                _logger.warning("[%s] Send failed to %s: %s", self.name, phone, send_res)
                 return ToolResult(status="error", message=err_msg)
             else:
                 if self.success_message_builder:
                     succ_msg = self.success_message_builder(phone)
                 else:
                     succ_msg = f"Notification successfully sent to {phone}."
-                print(f"📲 [{self.name}] Sent to {phone}: {formatted_text[:60]}...")
+                _logger.info("[%s] Sent to %s: %s...", self.name, phone, formatted_text[:60])
                 return ToolResult(status="sent", message=succ_msg)
 
         except Exception as exc:
-            print(f"📲 [{self.name}] Exception while sending: {exc}")
+            _logger.exception("[%s] Exception while sending: %s", self.name, exc)
             return ToolResult(status="error", message=f"Notification error: {exc}")

@@ -6,9 +6,13 @@ Automatically handles hardware rate negotiation and conversion to 16 kHz int16 m
 
 from __future__ import annotations
 
+import array
+import logging
 import queue
 import threading
 from typing import Any
+
+_logger = logging.getLogger("edgevoiceai.audio.stream")
 
 try:
     # pyright: ignore[reportMissingModuleSource]
@@ -80,7 +84,7 @@ class MicrophoneStream:
             )
             self._stream.start_stream()
         except Exception as exc:
-            print(f"⚠️  [MicrophoneStream] Failed to open microphone input ({actual_rate}Hz, dev={device_index}): {exc}")
+            _logger.warning("[MicrophoneStream] Failed to open microphone input (%dHz, dev=%s): %s", actual_rate, device_index, exc)
 
     def _negotiate_sample_rate(self) -> int:
         """Finds a compatible hardware capture rate supported by PortAudio."""
@@ -107,19 +111,23 @@ class MicrophoneStream:
             return None, getattr(pyaudio, "paContinue", 0)
 
         # Convert to 16kHz if needed
-        if self.capture_rate != self.target_rate and audioop is not None:
-            try:
-                resampled, self._ratecv_state = audioop.ratecv(
-                    in_data,
-                    2,  # 2 bytes per sample (int16)
-                    self.channels,
-                    self.capture_rate,
-                    self.target_rate,
-                    self._ratecv_state,
-                )
-                chunk_to_queue = resampled
-            except Exception:
-                chunk_to_queue = in_data
+        if self.capture_rate != self.target_rate:
+            if audioop is not None:
+                try:
+                    resampled, self._ratecv_state = audioop.ratecv(
+                        in_data,
+                        2,  # 2 bytes per sample (int16)
+                        self.channels,
+                        self.capture_rate,
+                        self.target_rate,
+                        self._ratecv_state,
+                    )
+                    chunk_to_queue = resampled
+                except Exception:
+                    chunk_to_queue = in_data
+            else:
+                # Pure-Python fallback when stdlib audioop is unavailable (e.g. Python 3.13+)
+                chunk_to_queue = self._resample_linear(in_data)
         else:
             chunk_to_queue = in_data
 
@@ -129,6 +137,21 @@ class MicrophoneStream:
             pass  # Drop oldest or skip if consumer blocked
 
         return None, getattr(pyaudio, "paContinue", 0)
+
+    def _resample_linear(self, pcm_bytes: bytes) -> bytes:
+        """Pure-Python mono int16 fallback resampler when audioop is unavailable."""
+        usable = (len(pcm_bytes) // 2) * 2
+        if usable == 0 or self.capture_rate <= 0 or self.target_rate <= 0:
+            return pcm_bytes
+        samples = array.array("h")
+        samples.frombytes(pcm_bytes[:usable])
+        src_len = len(samples)
+        if src_len == 0:
+            return pcm_bytes
+        ratio = self.capture_rate / self.target_rate
+        dst_len = max(1, int(src_len / ratio))
+        out = array.array("h", (samples[min(src_len - 1, int(i * ratio))] for i in range(dst_len)))
+        return out.tobytes()
 
     def get_chunk(self, block: bool = True, timeout: float | None = None) -> bytes | None:
         """Retrieves the next 16kHz PCM chunk."""

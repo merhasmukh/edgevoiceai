@@ -103,10 +103,77 @@ class VoiceConfig:
     # Flat Storage & Media
     media_directory: str = "audio_experiences"
 
+    # Logging (opt-in rotating file & structured console tracing)
+    log_file: str | None = None
+    log_level: str | None = None
+
     # Optional metadata or custom user parameters
     metadata: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if not self.api_key:
+            if not os.environ.get("GEMINI_API_KEY"):
+                _load_dotenv_if_present()
             self.api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+        if self.log_file is None:
+            self.log_file = os.environ.get("EDGEVOICEAI_LOG_FILE", "").strip() or None
+        if self.log_level is None:
+            self.log_level = os.environ.get("EDGEVOICEAI_LOG_LEVEL", "").strip() or None
+
+        # Sync flat properties with modular AudioConfig
+        if self.input_device is not None:
+            self.audio.input_device = self.input_device
+        else:
+            self.input_device = self.audio.input_device
+
+        if self.output_device is not None:
+            self.audio.output_device = self.output_device
+        else:
+            self.output_device = self.audio.output_device
+
+        if self.interrupt_rms_threshold != 2500:
+            self.audio.interrupt_rms_threshold = self.interrupt_rms_threshold
+        else:
+            self.interrupt_rms_threshold = self.audio.interrupt_rms_threshold
+
+        if self.noise_gate_threshold != 250:
+            self.audio.noise_gate_threshold = self.noise_gate_threshold
+        else:
+            self.noise_gate_threshold = self.audio.noise_gate_threshold
+
+        if self.media_directory != "audio_experiences":
+            self.audio.media_directory = self.media_directory
+        else:
+            self.media_directory = self.audio.media_directory
+
+
+def _load_dotenv_if_present() -> None:
+    """Loads key=value pairs from a local .env file without overriding existing env vars."""
+    env_path = os.path.join(os.getcwd(), ".env")
+    try:
+        from dotenv import find_dotenv, load_dotenv  # type: ignore[import-not-found]
+        found = find_dotenv(usecwd=True)
+        if found:
+            load_dotenv(found, override=False)
+        elif os.path.isfile(env_path):
+            load_dotenv(env_path, override=False)
+        return
+    except ImportError:
+        pass
+
+    if not os.path.isfile(env_path):
+        return
+    try:
+        with open(env_path, encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                key, _, val = line.partition("=")
+                key = key.strip()
+                val = val.strip().strip('"').strip("'")
+                if key and key not in os.environ:
+                    os.environ[key] = val
+    except OSError:
+        pass
 

@@ -63,6 +63,23 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
+### Tracing Everything to `edgevoice_logs.log`
+
+By default `edgevoiceai` is silent on import (`NullHandler`). Opt into full rotating file + console tracing in one line, via `VoiceAgent`, or via environment variable:
+
+```python
+from edgevoiceai import VoiceAgent, enable_logging
+
+# Option 1: explicit helper (5 MB rotating log, 3 backups)
+enable_logging(level="DEBUG", log_file="edgevoice_logs.log")
+
+# Option 2: directly on VoiceAgent (or set EDGEVOICEAI_LOG_FILE=edgevoice_logs.log)
+agent = VoiceAgent(
+    system_instruction="You are a helpful assistant.",
+    log_file="edgevoice_logs.log",
+)
+```
+
 ---
 
 ## VoiceConfig
@@ -72,6 +89,17 @@ asyncio.run(main())
       show_root_heading: true
       members:
         - VoiceConfig
+
+---
+
+## Logging Helpers
+
+::: edgevoiceai.logging_config
+    options:
+      show_root_heading: true
+      members:
+        - enable_logging
+        - disable_logging
 
 ---
 

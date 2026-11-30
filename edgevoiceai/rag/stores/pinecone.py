@@ -5,10 +5,13 @@ Pinecone Serverless Cloud Vector Database Store Adapter.
 from __future__ import annotations
 
 import asyncio
+import logging
 import os
 from typing import Any
 from edgevoiceai.rag.chunk import DocumentChunk
 from edgevoiceai.rag.stores.base import BaseVectorStore
+
+_logger = logging.getLogger("edgevoiceai.rag.pinecone")
 
 try:
     # pyright: ignore[reportMissingImports]
@@ -126,7 +129,7 @@ class PineconeVectorStore(BaseVectorStore):
         try:
             return await asyncio.to_thread(_do_delete)
         except Exception as exc:
-            print(f"⚠️  [PineconeVectorStore] Delete points error: {exc}")
+            _logger.warning("[PineconeVectorStore] Delete points error: %s", exc)
             return 0
 
     async def delete_by_filter(self, filter_metadata: dict[str, Any]) -> bool:
@@ -144,7 +147,7 @@ class PineconeVectorStore(BaseVectorStore):
         try:
             return await asyncio.to_thread(_do_delete_filter)
         except Exception as exc:
-            print(f"⚠️  [PineconeVectorStore] Delete by filter error: {exc}")
+            _logger.warning("[PineconeVectorStore] Delete by filter error: %s", exc)
             return False
 
     async def search(
@@ -201,7 +204,7 @@ class PineconeVectorStore(BaseVectorStore):
         try:
             return await asyncio.to_thread(_do_query)
         except Exception as exc:
-            print(f"⚠️  [PineconeVectorStore] Search error on {self.index_name}: {exc}")
+            _logger.warning("[PineconeVectorStore] Search error on %s: %s", self.index_name, exc)
             return []
 
     async def upsert(
